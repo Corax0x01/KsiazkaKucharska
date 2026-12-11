@@ -22,6 +22,9 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.INGREDIENT_NOT_FOUND;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.INVALID_PARAMETER_TYPE;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.MALFORMED_REQUEST_BODY;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.UNSUPPORTED_REQUEST_MEDIA_TYPE;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -160,7 +163,8 @@ class IngredientControllerTest {
                     .perform(
                             get(url + "/test")
                                     .accept(MediaType.APPLICATION_JSON)
-                    ).andExpect(status().isBadRequest());
+                    ).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -174,7 +178,8 @@ class IngredientControllerTest {
         void respondsWithBadRequestStatusWhenRequestBodyIsMissing() throws Exception {
             mockMvc.perform(post(url)
                             .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -185,7 +190,8 @@ class IngredientControllerTest {
             mockMvc.perform(post(url)
                             .contentType(MediaType.TEXT_PLAIN)
                             .content("name=Szparagi"))
-                    .andExpect(status().isUnsupportedMediaType());
+                    .andExpect(status().isUnsupportedMediaType())
+                    .andExpect(jsonPath("$.businessErrorCode").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getCode()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -310,7 +316,8 @@ class IngredientControllerTest {
                                             """)
                                     .contentType(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()))
+                    .andExpect(jsonPath("$.error").value(MALFORMED_REQUEST_BODY.getClientMessage()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -339,7 +346,8 @@ class IngredientControllerTest {
             mockMvc.perform(patch(url + "/1")
                             .contentType(MediaType.APPLICATION_JSON))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()))
+                    .andExpect(jsonPath("$.error").value(MALFORMED_REQUEST_BODY.getClientMessage()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -350,7 +358,8 @@ class IngredientControllerTest {
             mockMvc.perform(patch(url + "/1")
                             .contentType(MediaType.TEXT_PLAIN)
                             .content("name=Szczypior"))
-                    .andExpect(status().isUnsupportedMediaType());
+                    .andExpect(status().isUnsupportedMediaType())
+                    .andExpect(jsonPath("$.businessErrorCode").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getCode()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -513,7 +522,8 @@ class IngredientControllerTest {
                                     .contentType(MediaType.APPLICATION_JSON)
                     )
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()))
+                    .andExpect(jsonPath("$.error").value(MALFORMED_REQUEST_BODY.getClientMessage()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -530,7 +540,8 @@ class IngredientControllerTest {
                                             """)
                                     .contentType(MediaType.APPLICATION_JSON)
                     )
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(ingredientService);
         }
@@ -595,7 +606,8 @@ class IngredientControllerTest {
             mockMvc
                     .perform(
                             delete(url + "/test")
-                    ).andExpect(status().isBadRequest());
+                    ).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(ingredientService);
         }

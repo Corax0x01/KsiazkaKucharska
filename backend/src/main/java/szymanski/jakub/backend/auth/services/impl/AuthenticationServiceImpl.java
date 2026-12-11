@@ -1,6 +1,5 @@
 package szymanski.jakub.backend.auth.services.impl;
 
-import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -9,6 +8,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import szymanski.jakub.backend.auth.dtos.requests.AuthenticationRequest;
 import szymanski.jakub.backend.auth.dtos.requests.RegistrationRequest;
 import szymanski.jakub.backend.auth.dtos.responses.AuthenticationResponse;
@@ -18,6 +18,7 @@ import szymanski.jakub.backend.auth.services.AuthenticationService;
 import szymanski.jakub.backend.common.Mapper;
 import szymanski.jakub.backend.common.exceptionhandler.ApplicationException;
 import szymanski.jakub.backend.email.EmailTemplateName;
+import szymanski.jakub.backend.email.exceptions.EmailDeliveryException;
 import szymanski.jakub.backend.email.services.EmailService;
 import szymanski.jakub.backend.role.entities.RoleEntity;
 import szymanski.jakub.backend.role.exceptions.RoleNotFoundException;
@@ -35,6 +36,8 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.USER_NOT_FOUND;
+
 @Service
 @RequiredArgsConstructor
 public class AuthenticationServiceImpl implements AuthenticationService {
@@ -51,7 +54,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
     @Value("${application.mailing.frontend.activation-url}")
     private String activationUrl;
 
-    public UserDto register(RegistrationRequest request) throws MessagingException {
+    @Transactional(noRollbackFor = EmailDeliveryException.class)
+    public UserDto register(RegistrationRequest request) {
         RoleEntity userRole = roleRepository.findByName("USER")
                 .orElseThrow(() -> new RoleNotFoundException("Role USER was not initialized"));
 
@@ -70,7 +74,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return userMapper.mapTo(registeredUser);
     }
 
-    public void sendValidationEmail(UserEntity user) throws MessagingException {
+    public void sendValidationEmail(UserEntity user) {
         String newToken = generateAndSaveActivationToken(user);
 
         emailService.sendEmail(
@@ -123,7 +127,8 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         return new AuthenticationResponse(jwtToken);
     }
 
-    public void activateAccount(String token) throws MessagingException {
+    @Transactional(noRollbackFor = {TokenExpiredException.class, EmailDeliveryException.class})
+    public void activateAccount(String token) {
         TokenEntity savedToken = tokenRepository.findByToken(token).orElseThrow(
                 () -> new TokenNotFoundException("Invalid token")
         );
@@ -135,7 +140,7 @@ public class AuthenticationServiceImpl implements AuthenticationService {
 
         UserEntity user = userRepository.findById(savedToken.getUser().getId())
                 .orElseThrow(
-                        () -> new UserNotFoundException("User not found")
+                        () -> new UserNotFoundException(USER_NOT_FOUND.getDescription())
                 );
 
         user.setEnabled(true);

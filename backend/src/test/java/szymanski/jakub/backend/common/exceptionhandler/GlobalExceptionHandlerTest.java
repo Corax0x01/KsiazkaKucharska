@@ -39,7 +39,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(BAD_CREDENTIALS.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(BAD_CREDENTIALS.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(BAD_CREDENTIALS.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(BAD_CREDENTIALS.getDescription()));
     }
 
     @Test
@@ -50,7 +50,9 @@ class GlobalExceptionHandlerTest {
                         .param("message", message)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(HttpStatus.INTERNAL_SERVER_ERROR.value()))
-                .andExpect(jsonPath("$.error").value("An unexpected error occurred"));
+                .andExpect(jsonPath("$.businessErrorCode").value(UNEXPECTED_ERROR.getCode()))
+                .andExpect(jsonPath("$.businessErrorDescription").value(UNEXPECTED_ERROR.getDescription()))
+                .andExpect(jsonPath("$.error").value(UNEXPECTED_ERROR.getClientMessage()));
     }
 
     @Test
@@ -63,7 +65,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(TOKEN_EXPIRED.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(TOKEN_EXPIRED.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(TOKEN_EXPIRED.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(TOKEN_EXPIRED.getDescription()));
     }
 
     @Test
@@ -76,7 +78,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(TOKEN_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(TOKEN_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(TOKEN_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(TOKEN_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -87,8 +89,9 @@ class GlobalExceptionHandlerTest {
                         .param("message", message)
                         .accept(MediaType.APPLICATION_JSON))
                 .andExpect(status().is(HttpStatus.INTERNAL_SERVER_ERROR.value()))
-                .andExpect(jsonPath("$.businessErrorDescription").value("Internal server error"))
-                .andExpect(jsonPath("$.error").value("An unexpected error occurred"));
+                .andExpect(jsonPath("$.businessErrorCode").value(UNEXPECTED_ERROR.getCode()))
+                .andExpect(jsonPath("$.businessErrorDescription").value(UNEXPECTED_ERROR.getDescription()))
+                .andExpect(jsonPath("$.error").value(UNEXPECTED_ERROR.getClientMessage()));
     }
 
     @Test
@@ -101,7 +104,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(ACCOUNT_LOCKED.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(ACCOUNT_LOCKED.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(ACCOUNT_LOCKED.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(ACCOUNT_LOCKED.getDescription()));
     }
 
     @Test
@@ -114,7 +117,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(ACCOUNT_DISABLED.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(ACCOUNT_DISABLED.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(ACCOUNT_DISABLED.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(ACCOUNT_DISABLED.getDescription()));
     }
 
     @Test
@@ -127,7 +130,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(FILE_NOT_UPLOADED.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(FILE_NOT_UPLOADED.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(FILE_NOT_UPLOADED.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(FILE_NOT_UPLOADED.getDescription()));
     }
 
     @Test
@@ -140,7 +143,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(FILE_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(FILE_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(FILE_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(FILE_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -153,7 +156,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(ROLE_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(ROLE_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(ROLE_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(ROLE_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -166,7 +169,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(USER_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(USER_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(USER_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(USER_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -179,7 +182,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(RECIPE_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(RECIPE_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(RECIPE_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(RECIPE_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -192,7 +195,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(INGREDIENT_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(INGREDIENT_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(INGREDIENT_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(INGREDIENT_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -205,7 +208,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(RECIPE_INGREDIENT_NOT_FOUND.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(RECIPE_INGREDIENT_NOT_FOUND.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(RECIPE_INGREDIENT_NOT_FOUND.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(RECIPE_INGREDIENT_NOT_FOUND.getDescription()));
     }
 
     @Test
@@ -218,7 +221,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().is(NO_CODE.getHttpStatus().value()))
                 .andExpect(jsonPath("$.businessErrorCode").value(NO_CODE.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription").value(NO_CODE.getDescription()))
-                .andExpect(jsonPath("$.error").value(message));
+                .andExpect(jsonPath("$.error").value(NO_CODE.getDescription()));
     }
 
     @Test
@@ -245,15 +248,31 @@ class GlobalExceptionHandlerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+                .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()))
+                .andExpect(jsonPath("$.businessErrorDescription").value(MALFORMED_REQUEST_BODY.getDescription()))
+                .andExpect(jsonPath("$.error").value(MALFORMED_REQUEST_BODY.getClientMessage()));
     }
 
     @Test
     void respondsWithBadRequestWhenRequestParameterIsMissing() throws Exception {
         this.mockMvc.perform(get("/test/exceptions/missing-parameter"))
                 .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.businessErrorCode").value(MISSING_REQUEST_PARAMETER.getCode()))
                 .andExpect(jsonPath("$.businessErrorDescription")
-                        .value("Check if all parameters are provided"));
+                        .value(MISSING_REQUEST_PARAMETER.getDescription()))
+                .andExpect(jsonPath("$.error").value(MISSING_REQUEST_PARAMETER.getClientMessage()));
+    }
+
+    @Test
+    void respondsWithUnsupportedMediaTypeWhenRequestContentTypeIsUnsupported() throws Exception {
+        this.mockMvc.perform(post("/test/exceptions/validation")
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("not-json")
+                        .accept(MediaType.APPLICATION_JSON))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.businessErrorCode").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getCode()))
+                .andExpect(jsonPath("$.businessErrorDescription").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getDescription()))
+                .andExpect(jsonPath("$.error").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getClientMessage()));
     }
 
     @Test
@@ -261,8 +280,9 @@ class GlobalExceptionHandlerTest {
         this.mockMvc.perform(get("/test/exceptions/type-mismatch")
                         .param("value", "not-a-number"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.businessErrorDescription").value("Wrong parameter type provided"))
-                .andExpect(jsonPath("$.error").value("Invalid value for parameter 'value'."));
+                .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()))
+                .andExpect(jsonPath("$.businessErrorDescription").value(INVALID_PARAMETER_TYPE.getDescription()))
+                .andExpect(jsonPath("$.error").value(INVALID_PARAMETER_TYPE.getClientMessage().formatted("value")));
     }
 
     @Test

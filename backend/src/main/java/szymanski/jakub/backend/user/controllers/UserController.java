@@ -96,6 +96,7 @@ public class UserController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "201", description = "User created. Responds with user ID",
             content = @Content(mediaType = "application/json")),
+        @ApiResponse(responseCode = "400", description = "Invalid request data", content = @Content),
         @ApiResponse(responseCode = "403", description = "Not authorized", content = @Content),
         @ApiResponse(responseCode = "404", description = "USER role not found",
             content = @Content(mediaType = "application/json",

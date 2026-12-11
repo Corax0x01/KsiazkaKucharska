@@ -1,12 +1,12 @@
 package szymanski.jakub.backend.auth.services;
 
-import jakarta.mail.MessagingException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import szymanski.jakub.backend.auth.dtos.requests.AuthenticationRequest;
 import szymanski.jakub.backend.auth.dtos.requests.RegistrationRequest;
 import szymanski.jakub.backend.auth.dtos.responses.AuthenticationResponse;
 import szymanski.jakub.backend.auth.exceptions.TokenExpiredException;
 import szymanski.jakub.backend.auth.exceptions.TokenNotFoundException;
+import szymanski.jakub.backend.email.exceptions.EmailDeliveryException;
 import szymanski.jakub.backend.role.exceptions.RoleNotFoundException;
 import szymanski.jakub.backend.user.dtos.UserDto;
 import szymanski.jakub.backend.user.entities.UserEntity;
@@ -18,18 +18,18 @@ public interface AuthenticationService {
      *
      * @param  request                  {@link RegistrationRequest} object containing data required for account registration
      * @return                          {@link UserDto} object of registered user
-     * @throws MessagingException       if error with email sending occurs
+     * @throws EmailDeliveryException   if the activation email cannot be sent
      * @throws RoleNotFoundException    if role assigned to this user does not exist
      */
-    UserDto register(RegistrationRequest request) throws MessagingException;
+    UserDto register(RegistrationRequest request);
 
     /**
      * Sends account activation email.
      *
      * @param   user                {@link UserEntity} object with user info
-     * @throws  MessagingException  if error with email sending occurs
+     * @throws  EmailDeliveryException if the activation email cannot be sent
      */
-    void sendValidationEmail(UserEntity user) throws MessagingException;
+    void sendValidationEmail(UserEntity user);
 
     /**
      * Generates and saves account activation token.
@@ -60,10 +60,10 @@ public interface AuthenticationService {
      * Activates account.
      *
      * @param   token                       account activation {@link szymanski.jakub.backend.user.entities.TokenEntity token}
-     * @throws  MessagingException          if error with email sending occurs
+     * @throws  EmailDeliveryException      if a replacement activation email cannot be sent
      * @throws  TokenNotFoundException      if account activation token does not exist
      * @throws  TokenExpiredException       if account activation token expired
      * @throws UsernameNotFoundException    if user connected with token does not exist
      */
-    void activateAccount(String token) throws MessagingException;
+    void activateAccount(String token);
 }

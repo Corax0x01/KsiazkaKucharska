@@ -55,7 +55,8 @@ class AuthenticationControllerTest {
         void respondsWithBadRequestStatusWhenRequestBodyIsMissing() throws Exception {
             mockMvc.perform(post(URL + "/register")
                             .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()));
 
             verifyNoInteractions(authenticationService);
         }
@@ -65,7 +66,8 @@ class AuthenticationControllerTest {
             mockMvc.perform(post(URL + "/register")
                             .contentType(MediaType.TEXT_PLAIN)
                             .content("username=Corax01"))
-                    .andExpect(status().isUnsupportedMediaType());
+                    .andExpect(status().isUnsupportedMediaType())
+                    .andExpect(jsonPath("$.businessErrorCode").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getCode()));
 
             verifyNoInteractions(authenticationService);
         }
@@ -265,7 +267,8 @@ class AuthenticationControllerTest {
                                     "email":"user@gmail.com",
                                     "password":
                                     """))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()));
 
             verifyNoInteractions(authenticationService);
         }
@@ -518,7 +521,7 @@ class AuthenticationControllerTest {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.businessErrorCode").value(ROLE_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(ROLE_NOT_FOUND.getDescription()))
-                    .andExpect(jsonPath("$.error").value("Role USER was not initialized"));
+                    .andExpect(jsonPath("$.error").value(ROLE_NOT_FOUND.getDescription()));
 
             verify(authenticationService).register(request);
         }
@@ -537,9 +540,10 @@ class AuthenticationControllerTest {
                                     "password":"MyP@ssw0rd"}
                                     """))
                     .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.businessErrorCode").value(ACTIVATION_EMAIL_DELIVERY_FAILED.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription")
-                            .value("Account activation email could not be sent"))
-                    .andExpect(jsonPath("$.error").value(EmailDeliveryException.MESSAGE));
+                            .value(ACTIVATION_EMAIL_DELIVERY_FAILED.getDescription()))
+                    .andExpect(jsonPath("$.error").value(ACTIVATION_EMAIL_DELIVERY_FAILED.getClientMessage()));
 
             verify(authenticationService).register(request);
         }
@@ -552,7 +556,8 @@ class AuthenticationControllerTest {
         void respondsWithBadRequestStatusWhenRequestBodyIsMissing() throws Exception {
             mockMvc.perform(post(URL + "/authenticate")
                             .contentType(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()));
 
             verifyNoInteractions(authenticationService);
         }
@@ -562,7 +567,8 @@ class AuthenticationControllerTest {
             mockMvc.perform(post(URL + "/authenticate")
                             .contentType(MediaType.TEXT_PLAIN)
                             .content("username=Corax01"))
-                    .andExpect(status().isUnsupportedMediaType());
+                    .andExpect(status().isUnsupportedMediaType())
+                    .andExpect(jsonPath("$.businessErrorCode").value(UNSUPPORTED_REQUEST_MEDIA_TYPE.getCode()));
 
             verifyNoInteractions(authenticationService);
         }
@@ -696,7 +702,8 @@ class AuthenticationControllerTest {
                                     {"username":"Corax01",
                                     "password":
                                     """))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MALFORMED_REQUEST_BODY.getCode()));
 
             verifyNoInteractions(authenticationService);
         }
@@ -950,7 +957,7 @@ class AuthenticationControllerTest {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.businessErrorCode").value(TOKEN_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(TOKEN_NOT_FOUND.getDescription()))
-                    .andExpect(jsonPath("$.error").value("Invalid token"));
+                    .andExpect(jsonPath("$.error").value(TOKEN_NOT_FOUND.getDescription()));
 
             verify(authenticationService).activateAccount("012345");
         }
@@ -978,9 +985,10 @@ class AuthenticationControllerTest {
             mockMvc.perform(get(URL + "/activate-account")
                             .queryParam("token", "012345"))
                     .andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.businessErrorCode").value(ACTIVATION_EMAIL_DELIVERY_FAILED.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription")
-                            .value("Account activation email could not be sent"))
-                    .andExpect(jsonPath("$.error").value(EmailDeliveryException.MESSAGE));
+                            .value(ACTIVATION_EMAIL_DELIVERY_FAILED.getDescription()))
+                    .andExpect(jsonPath("$.error").value(ACTIVATION_EMAIL_DELIVERY_FAILED.getClientMessage()));
 
             verify(authenticationService).activateAccount("012345");
         }
@@ -989,7 +997,8 @@ class AuthenticationControllerTest {
         void respondsWithBadRequestStatusWhenRequestIsInvalidTokenIsMissing() throws Exception {
             mockMvc.perform(get(URL + "/activate-account"))
                     .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.businessErrorDescription").value("Check if all parameters are provided"));
+                    .andExpect(jsonPath("$.businessErrorCode").value(MISSING_REQUEST_PARAMETER.getCode()))
+                    .andExpect(jsonPath("$.businessErrorDescription").value(MISSING_REQUEST_PARAMETER.getDescription()));
 
             verifyNoInteractions(authenticationService);
         }
