@@ -17,6 +17,7 @@ import java.util.Properties;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.ACTIVATION_EMAIL_DELIVERY_FAILED;
 
 class EmailServiceImplTest {
 
@@ -71,7 +72,7 @@ class EmailServiceImplTest {
                 () -> emailService.sendEmail("chef@example.com", "Chef", EmailTemplateName.ACTIVATE_ACCOUNT,
                         "https://example.test/activate", "123456", "Activate account"));
 
-        assertEquals(EmailDeliveryException.MESSAGE, exception.getMessage());
+        assertEquals(ACTIVATION_EMAIL_DELIVERY_FAILED.getClientMessage(), exception.getMessage());
         assertInstanceOf(MailSendException.class, exception.getCause());
     }
 }

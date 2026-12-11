@@ -51,8 +51,9 @@ public interface FileUploadService {
     /**
      * Deletes file with given filename.
      *
-     * @param   filename                name of file to delete
-     * @throws  FileUploadException     if file was not found
+     * @param   filename                        name of file to delete
+     * @throws  FileUploadException             if an I/O error prevents deletion
+     * @throws  UploadedFileNotFoundException   if file was not found
      */
     void delete(String filename);
 }

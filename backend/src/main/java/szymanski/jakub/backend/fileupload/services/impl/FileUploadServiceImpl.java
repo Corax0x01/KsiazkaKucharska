@@ -23,6 +23,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 import java.util.UUID;
 
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.FILE_NOT_UPLOADED;
+
 @Log
 @Service
 public class FileUploadServiceImpl implements FileUploadService {
@@ -72,7 +74,6 @@ public class FileUploadServiceImpl implements FileUploadService {
                 throw new FileUploadException("Cannot upload file outside current directory");
             }
 
-//          Change filename to UUID
             String filename = destinationFile.getFileName().toString();
             int dotIndex = filename.lastIndexOf('.');
             String fileExtension = filename.substring(dotIndex + 1);
@@ -85,7 +86,7 @@ public class FileUploadServiceImpl implements FileUploadService {
                 Files.copy(inputStream, newFilePath, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            throw new FileUploadException("Error when uploading file", e);
+            throw new FileUploadException(FILE_NOT_UPLOADED.getDescription(), e);
         }
     }
 
@@ -115,7 +116,9 @@ public class FileUploadServiceImpl implements FileUploadService {
 
     public void delete(String filename) {
         try {
-            FileSystemUtils.deleteRecursively(load(filename));
+            if (!Files.deleteIfExists(load(filename))) {
+                throw new UploadedFileNotFoundException("Could not delete file: " + filename);
+            }
         } catch (IOException e) {
             throw new FileUploadException("Could not delete file:" + filename, e);
         }

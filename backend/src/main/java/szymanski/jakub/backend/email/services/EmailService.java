@@ -1,7 +1,7 @@
 package szymanski.jakub.backend.email.services;
 
-import jakarta.mail.MessagingException;
 import szymanski.jakub.backend.email.EmailTemplateName;
+import szymanski.jakub.backend.email.exceptions.EmailDeliveryException;
 
 public interface EmailService {
     /**
@@ -13,7 +13,7 @@ public interface EmailService {
      * @param confirmationUrl       URL for confirming account (optional)
      * @param activationCode        code for account activation
      * @param subject               email subject
-     * @throws MessagingException   when sending an email fails
+     * @throws EmailDeliveryException when sending an email fails
      */
     void sendEmail(
             String to,
@@ -21,5 +21,5 @@ public interface EmailService {
             EmailTemplateName emailTemplate,
             String confirmationUrl,
             String activationCode,
-            String subject) throws MessagingException;
+            String subject);
 }

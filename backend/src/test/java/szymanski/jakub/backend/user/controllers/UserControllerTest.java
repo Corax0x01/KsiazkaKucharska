@@ -23,6 +23,7 @@ import static org.hamcrest.Matchers.hasItem;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.INVALID_PARAMETER_TYPE;
 import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.ROLE_NOT_FOUND;
 import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.USER_NOT_FOUND;
 
@@ -124,7 +125,8 @@ class UserControllerTest {
         @WithMockUser
         void respondsWithBadRequestWhenUserIdIsNotNumeric() throws Exception {
             mockMvc.perform(get(URL + "/not-a-number").accept(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(userService, roleRepository);
         }
@@ -182,7 +184,7 @@ class UserControllerTest {
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.businessErrorCode").value(ROLE_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(ROLE_NOT_FOUND.getDescription()))
-                    .andExpect(jsonPath("$.error").value("Role USER not found"));
+                    .andExpect(jsonPath("$.error").value(ROLE_NOT_FOUND.getDescription()));
 
             verify(roleRepository).findByName("USER");
             verifyNoInteractions(userService);
@@ -232,7 +234,8 @@ class UserControllerTest {
             mockMvc.perform(patch(URL + "/not-a-number")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(VALID_USER_JSON))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(userService, roleRepository);
         }
@@ -289,7 +292,8 @@ class UserControllerTest {
         @WithMockUser
         void respondsWithBadRequestWhenUserIdIsNotNumeric() throws Exception {
             mockMvc.perform(delete(URL + "/not-a-number"))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(userService, roleRepository);
         }

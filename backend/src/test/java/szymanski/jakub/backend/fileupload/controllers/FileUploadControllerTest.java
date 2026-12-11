@@ -25,6 +25,11 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.FILE_NOT_FOUND;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.FILE_NOT_UPLOADED;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.INVALID_PARAMETER_TYPE;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.MISSING_REQUEST_PART;
+import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.MISSING_REQUEST_PARAMETER;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -83,9 +88,9 @@ class FileUploadControllerTest {
 
             mockMvc.perform(get(url + "/missing.png").accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.businessErrorCode").value(1204))
+                    .andExpect(jsonPath("$.businessErrorCode").value(FILE_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value("File not found"))
-                    .andExpect(jsonPath("$.error").value("Could not read file: missing.png"));
+                    .andExpect(jsonPath("$.error").value("File not found"));
 
             verify(fileUploadService).loadAsResource("missing.png");
         }
@@ -131,7 +136,8 @@ class FileUploadControllerTest {
             );
 
             mockMvc.perform(multipart(url).file(file))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MISSING_REQUEST_PARAMETER.getCode()));
 
             verifyNoInteractions(fileUploadService);
         }
@@ -146,7 +152,8 @@ class FileUploadControllerTest {
             mockMvc.perform(multipart(url)
                             .file(file)
                             .param("recipeId", "invalid"))
-                    .andExpect(status().isBadRequest());
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(INVALID_PARAMETER_TYPE.getCode()));
 
             verifyNoInteractions(fileUploadService);
         }
@@ -173,9 +180,10 @@ class FileUploadControllerTest {
         void respondsWithBadRequestStatusWhenFileIsMissing() throws Exception {
             mockMvc.perform(multipart(url).param("recipeId", "12"))
                     .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorCode").value(MISSING_REQUEST_PART.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription")
-                            .value("Check if all request parts are provided"))
-                    .andExpect(jsonPath("$.error").isNotEmpty());
+                            .value(MISSING_REQUEST_PART.getDescription()))
+                    .andExpect(jsonPath("$.error").value(MISSING_REQUEST_PART.getClientMessage()));
 
             verifyNoInteractions(fileUploadService);
         }
@@ -194,9 +202,9 @@ class FileUploadControllerTest {
                             .param("recipeId", "12")
                             .accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isInternalServerError())
-                    .andExpect(jsonPath("$.businessErrorCode").value(1200))
+                    .andExpect(jsonPath("$.businessErrorCode").value(FILE_NOT_UPLOADED.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value("Error when uploading file"))
-                    .andExpect(jsonPath("$.error").value("Failed to upload file"));
+                    .andExpect(jsonPath("$.error").value("Error when uploading file"));
 
             verify(fileUploadService).upload(file, 12L);
         }
@@ -241,9 +249,9 @@ class FileUploadControllerTest {
 
             mockMvc.perform(delete(url + "/missing.png").accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isNotFound())
-                    .andExpect(jsonPath("$.businessErrorCode").value(1204))
+                    .andExpect(jsonPath("$.businessErrorCode").value(FILE_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value("File not found"))
-                    .andExpect(jsonPath("$.error").value("Could not delete file: missing.png"));
+                    .andExpect(jsonPath("$.error").value("File not found"));
 
             verify(fileUploadService).delete("missing.png");
         }
