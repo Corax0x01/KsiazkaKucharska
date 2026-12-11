@@ -4,45 +4,45 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import szymanski.jakub.backend.support.SecurityMockMvcTest;
 import szymanski.jakub.backend.support.utils.TestDataUtil;
 import szymanski.jakub.backend.ingredient.dtos.IngredientDto;
 import szymanski.jakub.backend.ingredient.exceptions.IngredientNotFoundException;
-import szymanski.jakub.backend.ingredient.services.impl.IngredientServiceImpl;
+import szymanski.jakub.backend.ingredient.services.IngredientService;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.INGREDIENT_NOT_FOUND;
 
 @SpringBootTest
-@SecurityMockMvcTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class IngredientControllerTest {
-    
+
+    private static final int INGREDIENT_NAME_MAX_LENGTH = 50;
     private final String url = "/ingredients";
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
-    private IngredientServiceImpl ingredientService;
+    private IngredientService ingredientService;
 
     @Nested
     class TheGetIngredientsMethod {
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndAllIngredients_WhenAuthenticated() throws Exception {
+        void respondsWithOkStatusAndAllIngredientsWhenAuthenticated() throws Exception {
             List<IngredientDto> ingredients = List.of(
                     TestDataUtil.createTestIngredientDto(1L, "Jajka"),
                     TestDataUtil.createTestIngredientDto(2L, "Pieprz"),
@@ -62,27 +62,43 @@ class IngredientControllerTest {
                                     .accept(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isOk())
                     .andExpect(content().json(expectedResponse));
+
+            verify(ingredientService).findAll();
         }
 
         @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
+        @WithMockUser
+        void respondsWithOkStatusAndEmptyListWhenNoIngredientsExist() throws Exception {
+            when(ingredientService.findAll()).thenReturn(List.of());
+
+            mockMvc.perform(get(url).accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(content().json("[]"));
+
+            verify(ingredientService).findAll();
+        }
+
+        @Test
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
             mockMvc
                     .perform(
                             get(url)
                                     .accept(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isForbidden());
+
+            verifyNoInteractions(ingredientService);
         }
     }
 
     @Nested
-    public class TheGetIngredientMethod {
+    class TheGetIngredientMethod {
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndIngredient_WhenAuthenticatedAndGivenIngredientExists() throws Exception {
+        void respondsWithOkStatusAndIngredientWhenAuthenticatedAndGivenIngredientExists() throws Exception {
             IngredientDto ingredient = TestDataUtil.createTestIngredientDto(1L, "Jajka");
 
-            when(ingredientService.find(anyLong())).thenReturn(ingredient);
+            when(ingredientService.find(1L)).thenReturn(ingredient);
 
             mockMvc
                     .perform(
@@ -91,23 +107,39 @@ class IngredientControllerTest {
                     ).andExpect(status().isOk())
                     .andExpect(jsonPath("$.id").value(ingredient.getId()))
                     .andExpect(jsonPath("$.name").value(ingredient.getName()));
+
+            verify(ingredientService).find(1L);
         }
 
         @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenIdIsNotPositive() throws Exception {
+            for (String id : List.of("0", "-1")) {
+                mockMvc.perform(get(url + "/" + id)
+                                .accept(MediaType.APPLICATION_JSON))
+                        .andExpect(status().isBadRequest());
+            }
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
             mockMvc
                     .perform(
                             get(url + "/1")
                                     .accept(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isForbidden());
+
+            verifyNoInteractions(ingredientService);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithNotFoundStatusAndIngredientNotFoundException_WhenIngredientNotExists() throws Exception {
+        void respondsWithNotFoundWhenIngredientDoesNotExist() throws Exception {
             String message = "Ingredient not found";
 
-            when(ingredientService.find(anyLong())).thenThrow(new IngredientNotFoundException(message));
+            when(ingredientService.find(1L)).thenThrow(new IngredientNotFoundException(message));
 
             mockMvc
                     .perform(
@@ -117,25 +149,50 @@ class IngredientControllerTest {
                     .andExpect(jsonPath("$.businessErrorCode").value(INGREDIENT_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(INGREDIENT_NOT_FOUND.getDescription()))
                     .andExpect(jsonPath("$.error").value(message));
+
+            verify(ingredientService).find(1L);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithBadRequestStatus_WhenNotANumberPassed() throws Exception {
+        void respondsWithBadRequestWhenIngredientIdIsNotNumeric() throws Exception {
             mockMvc
                     .perform(
                             get(url + "/test")
                                     .accept(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isBadRequest());
+
+            verifyNoInteractions(ingredientService);
         }
     }
 
     @Nested
-    public class TheCreateIngredientMethod {
+    class TheCreateIngredientMethod {
 
         @Test
         @WithMockUser
-        public void RespondsWithCreatedStatusAndIngredientID_WhenAuthenticatedAndRequestValid() throws Exception {
+        void respondsWithBadRequestStatusWhenRequestBodyIsMissing() throws Exception {
+            mockMvc.perform(post(url)
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithUnsupportedMediaTypeStatusWhenRequestIsNotJson() throws Exception {
+            mockMvc.perform(post(url)
+                            .contentType(MediaType.TEXT_PLAIN)
+                            .content("name=Szparagi"))
+                    .andExpect(status().isUnsupportedMediaType());
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithCreatedStatusAndIngredientIdWhenAuthenticatedAndRequestValid() throws Exception {
             String ingredientBody = """
                         {
                             "name": "Szparagi"
@@ -152,10 +209,12 @@ class IngredientControllerTest {
                                     .contentType(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isCreated())
                     .andExpect(content().string("1"));
+
+            verify(ingredientService).save(new IngredientDto(null, "Szparagi"));
         }
 
         @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
             String ingredientBody = """
                         {
                             "name": "Szparagi"
@@ -169,15 +228,15 @@ class IngredientControllerTest {
                                     .content(ingredientBody)
                                     .contentType(MediaType.APPLICATION_JSON)
                     ).andExpect(status().isForbidden());
+
+            verifyNoInteractions(ingredientService);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithBadRequestStatus_WhenAuthenticatedAndRequestNotValid() throws Exception {
+        void respondsWithBadRequestStatusAndValidationErrorWhenNameIsMissing() throws Exception {
             String body = """
-                        {
-                            "named": "Szczypior"
-                        }
+                        {}
                     """;
 
             mockMvc
@@ -186,23 +245,126 @@ class IngredientControllerTest {
                                     .accept(MediaType.APPLICATION_JSON)
                                     .content(body)
                                     .contentType(MediaType.APPLICATION_JSON)
-                    ).andExpect(status().isBadRequest());
+                    ).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors", containsInAnyOrder("Ingredient name is required")));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusAndValidationErrorWhenNameExceedsMaximumLength() throws Exception {
+            String name = "A".repeat(INGREDIENT_NAME_MAX_LENGTH + 1);
+            String body = """
+                        {
+                            "name": "%s"
+                        }
+                    """.formatted(name);
+
+            mockMvc
+                    .perform(
+                            post(url)
+                                    .accept(MediaType.APPLICATION_JSON)
+                                    .content(body)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                    ).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors", containsInAnyOrder(
+                            "Ingredient name should be max 50 characters long")));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithCreatedStatusWhenNameIsAtMaximumLength() throws Exception {
+            String name = "A".repeat(INGREDIENT_NAME_MAX_LENGTH);
+            String body = """
+                        {
+                            "name": "%s"
+                        }
+                    """.formatted(name);
+
+            when(ingredientService.save(new IngredientDto(null, name))).thenReturn(1L);
+
+            mockMvc
+                    .perform(
+                            post(url)
+                                    .accept(MediaType.APPLICATION_JSON)
+                                    .content(body)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                    ).andExpect(status().isCreated())
+                    .andExpect(content().string("1"));
+
+            verify(ingredientService).save(new IngredientDto(null, name));
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenRequestJsonIsMalformed() throws Exception {
+            mockMvc
+                    .perform(
+                            post(url)
+                                    .accept(MediaType.APPLICATION_JSON)
+                                    .content("""
+                                            {"name":
+                                            """)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                    ).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(ingredientService);
         }
     }
 
     @Nested
-    public class ThePartialUpdateIngredientMethod {
+    class ThePartialUpdateIngredientMethod {
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndIngredientId_WhenAuthenticatedAndRequestValid() throws Exception {
+        void respondsWithBadRequestStatusWhenIdIsNotPositive() throws Exception {
+            for (String id : List.of("0", "-1")) {
+                mockMvc.perform(patch(url + "/" + id)
+                                .accept(MediaType.APPLICATION_JSON)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{\"name\":\"Szczypior\"}"))
+                        .andExpect(status().isBadRequest());
+            }
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenRequestBodyIsMissing() throws Exception {
+            mockMvc.perform(patch(url + "/1")
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithUnsupportedMediaTypeStatusWhenRequestIsNotJson() throws Exception {
+            mockMvc.perform(patch(url + "/1")
+                            .contentType(MediaType.TEXT_PLAIN)
+                            .content("name=Szczypior"))
+                    .andExpect(status().isUnsupportedMediaType());
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithOkStatusAndIngredientIdWhenAuthenticatedAndRequestValid() throws Exception {
             String body = """
                         {
                             "name": "Szczypior"
                         }
                     """;
 
-            when(ingredientService.partialUpdate(anyLong(), any())).thenReturn(1L);
+            when(ingredientService.partialUpdate(1L, new IngredientDto(null, "Szczypior"))).thenReturn(1L);
 
             mockMvc
                     .perform(
@@ -213,10 +375,63 @@ class IngredientControllerTest {
                     )
                     .andExpect(status().isOk())
                     .andExpect(content().string("1"));
+
+            verify(ingredientService).partialUpdate(1L, new IngredientDto(null, "Szczypior"));
         }
 
         @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
+        @WithMockUser
+        void respondsWithBadRequestStatusAndValidationErrorWhenNameIsMissing() throws Exception {
+            mockMvc.perform(patch(url + "/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors", containsInAnyOrder("Ingredient name is required")));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusAndValidationErrorWhenNameExceedsMaximumLength() throws Exception {
+            String name = "A".repeat(INGREDIENT_NAME_MAX_LENGTH + 1);
+            String body = """
+                    {"name":"%s"}
+                    """.formatted(name);
+
+            mockMvc.perform(patch(url + "/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors", containsInAnyOrder(
+                            "Ingredient name should be max 50 characters long")));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithOkStatusWhenNameIsAtMaximumLength() throws Exception {
+            String name = "A".repeat(INGREDIENT_NAME_MAX_LENGTH);
+            String body = """
+                    {"name":"%s"}
+                    """.formatted(name);
+            when(ingredientService.partialUpdate(1L, new IngredientDto(null, name))).thenReturn(1L);
+
+            mockMvc.perform(patch(url + "/1")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string("1"));
+
+            verify(ingredientService).partialUpdate(1L, new IngredientDto(null, name));
+        }
+
+        @Test
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
             String body = """
                         {
                             "name": "Szczypior"
@@ -231,11 +446,13 @@ class IngredientControllerTest {
                                     .contentType(MediaType.APPLICATION_JSON)
                     )
                     .andExpect(status().isForbidden());
+
+            verifyNoInteractions(ingredientService);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithNotFoundStatusAndIngredientNotFoundException_WhenIngredientWithGivenIdNotFound() throws Exception {
+        void respondsWithNotFoundStatusAndIngredientNotFoundExceptionWhenIngredientWithGivenIdNotFound() throws Exception {
             String body = """
                         {
                             "name": "Szczypior"
@@ -243,7 +460,8 @@ class IngredientControllerTest {
                     """;
             String message = "Ingredient not found";
 
-            when(ingredientService.partialUpdate(anyLong(), any())).thenThrow(new IngredientNotFoundException(message));
+            when(ingredientService.partialUpdate(1L, new IngredientDto(null, "Szczypior")))
+                    .thenThrow(new IngredientNotFoundException(message));
 
             mockMvc
                     .perform(
@@ -256,14 +474,16 @@ class IngredientControllerTest {
                     .andExpect(jsonPath("$.businessErrorCode").value(INGREDIENT_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(INGREDIENT_NOT_FOUND.getDescription()))
                     .andExpect(jsonPath("$.error").value(message));
+
+            verify(ingredientService).partialUpdate(1L, new IngredientDto(null, "Szczypior"));
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithBadRequestStatus_WhenRequestNotValid() throws Exception {
+        void respondsWithBadRequestStatusAndValidationErrorWhenNameIsBlank() throws Exception {
             String body = """
                             {
-                                "named": "Szczypior"
+                                "name": "   "
                             }
                         """;
 
@@ -274,38 +494,89 @@ class IngredientControllerTest {
                                     .content(body)
                                     .contentType(MediaType.APPLICATION_JSON)
                     )
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors", containsInAnyOrder("Ingredient name is required")));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenRequestJsonIsMalformed() throws Exception {
+            mockMvc
+                    .perform(
+                            patch(url + "/1")
+                                    .accept(MediaType.APPLICATION_JSON)
+                                    .content("""
+                                            {"name":
+                                            """)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                    )
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenIdIsNotANumber() throws Exception {
+            mockMvc
+                    .perform(
+                            patch(url + "/test")
+                                    .accept(MediaType.APPLICATION_JSON)
+                                    .content("""
+                                            {"name":"Szczypior"}
+                                            """)
+                                    .contentType(MediaType.APPLICATION_JSON)
+                    )
                     .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(ingredientService);
         }
     }
 
     @Nested
-    public class TheDeleteIngredientMethod {
+    class TheDeleteIngredientMethod {
 
         @Test
         @WithMockUser
-        public void RespondsWithNoContentStatus_WhenAuthenticatedAndIngredientWithGivenIdExisted() throws Exception {
-            doNothing().when(ingredientService).delete(anyLong());
+        void respondsWithBadRequestStatusWhenIdIsNotPositive() throws Exception {
+            for (String id : List.of("0", "-1")) {
+                mockMvc.perform(delete(url + "/" + id))
+                        .andExpect(status().isBadRequest());
+            }
 
+            verifyNoInteractions(ingredientService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithNoContentStatusWhenAuthenticatedAndIngredientWithGivenIdExisted() throws Exception {
             mockMvc
                     .perform(
                             delete(url + "/1")
                     ).andExpect(status().isNoContent());
+
+            verify(ingredientService).delete(1L);
         }
 
         @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
             mockMvc
                     .perform(
                             delete(url + "/1")
                     ).andExpect(status().isForbidden());
+
+            verifyNoInteractions(ingredientService);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithNotFoundStatusAndIngredientNotFoundException_WhenAuthenticatedAndIngredientWithGivenNotFound() throws Exception {
+        void respondsWithNotFoundStatusAndIngredientNotFoundExceptionWhenAuthenticatedAndIngredientWithGivenNotFound() throws Exception {
             String message = "Ingredient not found";
 
-            doThrow(new IngredientNotFoundException(message)).when(ingredientService).delete(anyLong());
+            doThrow(new IngredientNotFoundException(message)).when(ingredientService).delete(1L);
 
             mockMvc
                     .perform(
@@ -314,15 +585,19 @@ class IngredientControllerTest {
                     .andExpect(jsonPath("$.businessErrorCode").value(INGREDIENT_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(INGREDIENT_NOT_FOUND.getDescription()))
                     .andExpect(jsonPath("$.error").value(message));
+
+            verify(ingredientService).delete(1L);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithBadRequestStatus_WhenRequestNotValid() throws Exception {
+        void respondsWithBadRequestStatusWhenRequestNotValid() throws Exception {
             mockMvc
                     .perform(
                             delete(url + "/test")
                     ).andExpect(status().isBadRequest());
+
+            verifyNoInteractions(ingredientService);
         }
     }
 

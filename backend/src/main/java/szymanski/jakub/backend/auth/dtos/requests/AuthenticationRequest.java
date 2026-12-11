@@ -9,13 +9,11 @@ import jakarta.validation.constraints.Size;
  */
 public record AuthenticationRequest (
 
-        @NotEmpty(message = "Username is mandatory")
         @NotBlank(message = "Username is mandatory")
+        @Size(min = 3, max = 40, message = "Username should be between 3 and 40 characters long")
         String username,
 
-        @NotEmpty(message = "Password is mandatory")
         @NotBlank(message = "Password is mandatory")
-        @Size(min = 6, message = "Password should be minimum 6 characters long")
-        @Size(max = 30, message = "Password should be maximum 30 characters long")
+        @Size(min = 6, max = 30, message = "Password should be between 6 and 30 characters long")
         String password
 ) {}

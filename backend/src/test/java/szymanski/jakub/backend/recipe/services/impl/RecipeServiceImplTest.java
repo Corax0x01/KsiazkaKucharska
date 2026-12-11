@@ -65,10 +65,10 @@ class RecipeServiceImplTest {
     private RecipeIngredientsServiceImpl recipeIngredientsService;
 
     @Nested
-    public class TheFindAllMethod {
+    class TheFindAllMethod {
 
         @Test
-        public void ReturnsListOfAllRecipes_WhenThereAreRecipesInDB() {
+        void returnsListOfAllRecipesWhenThereAreRecipesInDb() {
             List<RecipeEntity> recipeEntities = List.of(
                     TestDataUtil.createTestRecipeEntity(
                             1L,
@@ -124,7 +124,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenThereAreNoRecipesInDB() {
+        void returnsEmptyListWhenThereAreNoRecipesInDb() {
             when(recipeRepository.findAll()).thenReturn(new ArrayList<>(0));
 
             List<RecipeDto> recipeDtos = recipeService.findAll();
@@ -135,10 +135,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheFindAllWithPaginationMethod {
+    class TheFindAllWithPaginationMethod {
 
         @Test
-        public void ReturnsPageWithRecipes_WhenPageablePassed() {
+        void returnsPageWithRecipesWhenPageablePassed() {
             Page<RecipeEntity> recipes = new PageImpl<>(List.of(
                     TestDataUtil.createTestRecipeEntity(
                             1L,
@@ -198,7 +198,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsEmptyPage_WhenThereAreNoRecipesInDB() {
+        void returnsEmptyPageWhenThereAreNoRecipesInDb() {
             when(recipeRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(List.of()));
             when(recipeMapper.mapTo(any(RecipeEntity.class))).then(r -> {
                 RecipeEntity recipeEntity = r.getArgument(0);
@@ -220,10 +220,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheFindRecipeByTagsMethod {
+    class TheFindRecipeByTagsMethod {
 
         @Test
-        public void ReturnsListWithOneRecipe_WhenListOfTagsPassedAndOneOfTwoRecipesFits() {
+        void returnsListWithOneRecipeWhenListOfTagsPassedAndOneOfTwoRecipesFits() {
 
             List<RecipeEntity> recipeEntities = List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -265,7 +265,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsListWithTwoRecipes_WhenListOfTagsPassedAndMultipleRecipesFits() {
+        void returnsListWithTwoRecipesWhenListOfTagsPassedAndMultipleRecipesFits() {
 
             List<RecipeEntity> recipeEntities = List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -308,7 +308,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsListWithAllRecipes_WhenEmptyListPassed() {
+        void returnsListWithAllRecipesWhenEmptyListPassed() {
 
             List<RecipeEntity> recipeEntities = List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -360,7 +360,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassed() {
+        void throwsNullPointerExceptionWhenNullPassed() {
 
             List<RecipeEntity> recipeEntities = List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -398,7 +398,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenNoRecipeMatchesTags() {
+        void returnsEmptyListWhenNoRecipeMatchesTags() {
             List<RecipeEntity> recipeEntities = List.of(
                     TestDataUtil.createTestRecipeEntity(
                             1L,
@@ -439,10 +439,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheFindAllByTagsMethod {
+    class TheFindAllByTagsMethod {
 
         @Test
-        public void ReturnsPageWithOneRecipe_WhenListOfTagsPassedAndOneOfTwoRecipesFits() {
+        void returnsPageWithOneRecipeWhenListOfTagsPassedAndOneOfTwoRecipesFits() {
 
             Page<RecipeEntity> recipeEntities = new PageImpl<>(List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -491,7 +491,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsPageWithTwoRecipes_WhenListOfTagsPassedAndMultipleRecipesFits() {
+        void returnsPageWithTwoRecipesWhenListOfTagsPassedAndMultipleRecipesFits() {
 
             Page<RecipeEntity> recipeEntities = new PageImpl<>(List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -541,7 +541,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsPageWithAllRecipes_WhenEmptyListPassed() {
+        void returnsPageWithAllRecipesWhenEmptyListPassed() {
 
             Page<RecipeEntity> recipeEntities = new PageImpl<>(List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -600,7 +600,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassed() {
+        void throwsNullPointerExceptionWhenNullPassed() {
 
             Page<RecipeEntity> recipeEntities = new PageImpl<>(List.of(
                     TestDataUtil.createTestRecipeEntity(
@@ -638,7 +638,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsEmptyPage_WhenNoRecipeMatchesTags() {
+        void returnsEmptyPageWhenNoRecipeMatchesTags() {
             Page<RecipeEntity> recipeEntities = new PageImpl<>(List.of(
                     TestDataUtil.createTestRecipeEntity(
                             1L,
@@ -679,10 +679,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheFindAllByAuthorMethod_ByAuthentication {
+    class TheFindAllByAuthorMethod_ByAuthentication {
 
         @Test
-        public void ReturnsPageWithRecipesCreatedByGivenUser_WhenAuthenticationProvided() {
+        void returnsPageWithRecipesCreatedByGivenUserWhenAuthenticationProvided() {
             Optional<UserEntity> userToReturn = Optional.of(TestDataUtil.createTestUserEntity(
                     1L,
                     "Test user",
@@ -745,7 +745,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsUserNotFoundException_WhenAuthenticatedUserNotFound() {
+        void throwsUserNotFoundExceptionWhenAuthenticatedUserNotFound() {
             String message = "Test message thrown";
             Optional<UserEntity> userToReturn = Optional.of(TestDataUtil.createTestUserEntity(
                     1L,
@@ -772,13 +772,13 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsAuthentication() {
+        void throwsNullPointerExceptionWhenNullPassedAsAuthentication() {
             assertThrows(NullPointerException.class,
                     () -> recipeService.findAllByAuthor(PageRequest.of(0, 10), (Authentication) null));
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsPageable() {
+        void throwsNullPointerExceptionWhenNullPassedAsPageable() {
             UserEntity user = TestDataUtil.createTestUserEntity(
                     1L,
                     "Test user",
@@ -804,10 +804,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheFindAllByAuthorMethod_ById {
+    class TheFindAllByAuthorMethod_ById {
 
         @Test
-        public void ReturnsPageWithRecipesCreatedByGivenUser_WhenUserWithGivenIdExists() {
+        void returnsPageWithRecipesCreatedByGivenUserWhenUserWithGivenIdExists() {
             Optional<UserEntity> userToReturn = Optional.of(TestDataUtil.createTestUserEntity(
                     1L,
                     "Test user",
@@ -864,7 +864,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsUserNotFoundException_WhenUserWithGivenIdNotFound() {
+        void throwsUserNotFoundExceptionWhenUserWithGivenIdNotFound() {
             String message = "Test message thrown";
             Optional<UserEntity> userToReturn = Optional.of(TestDataUtil.createTestUserEntity(
                     1L,
@@ -885,14 +885,14 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsUserNotFoundException_WhenNullPassedAsId() {
+        void throwsUserNotFoundExceptionWhenNullPassedAsId() {
             assertThrows(UserNotFoundException.class,
                     () -> recipeService.findAllByAuthor(PageRequest.of(0, 10), (Long) null)
             );
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsPageable() {
+        void throwsNullPointerExceptionWhenNullPassedAsPageable() {
             UserEntity user = TestDataUtil.createTestUserEntity(
                     1L,
                     "Test user",
@@ -914,10 +914,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheFindMethod {
+    class TheFindMethod {
 
         @Test
-        public void ReturnsRecipeDto_WhenRecipeWithGivenIdExists() {
+        void returnsRecipeDtoWhenRecipeWithGivenIdExists() {
             Optional<RecipeEntity> recipe = Optional.of(TestDataUtil.createTestRecipeEntity(
                     1L,
                     "Test recipe",
@@ -953,7 +953,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsRecipeNotFoundException_WhenRecipeWithGivenIdNotExists() {
+        void throwsRecipeNotFoundExceptionWhenRecipeDoesNotExist() {
             when(recipeRepository.findById(1L)).thenReturn(Optional.empty());
 
             RecipeNotFoundException exception = assertThrows(
@@ -962,16 +962,16 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsRecipeNotFoundException_WhenNullPassedAsParameter() {
+        void throwsRecipeNotFoundExceptionWhenNullPassedAsParameter() {
             assertThrows(RecipeNotFoundException.class, () -> recipeService.find(null));
         }
     }
 
     @Nested
-    public class TheCreateMethod {
+    class TheCreateMethod {
 
         @Test
-        public void ReturnsIdOfCreatedRecipeAndCreatesCorrectRecipeIngredients_WhenRequestValidAndAuthenticated() {
+        void returnsRecipeIdAndCreatesIngredientsForAuthenticatedUser() {
             ArgumentCaptor<RecipeIngredientEntity> recipeIngredientCaptor = ArgumentCaptor.forClass(RecipeIngredientEntity.class);
             CreateRecipeRequest recipeRequest = TestDataUtil.createTestCreateRecipeRequest(
                     "Test recipe",
@@ -1039,7 +1039,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsRequest() {
+        void throwsNullPointerExceptionWhenNullPassedAsRequest() {
             Optional<UserEntity> user = Optional.of(TestDataUtil.createTestUserEntity(
                     1L,
                     "Test user",
@@ -1060,7 +1060,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsAuthentication() {
+        void throwsNullPointerExceptionWhenNullPassedAsAuthentication() {
             CreateRecipeRequest recipeRequest = TestDataUtil.createTestCreateRecipeRequest(
                     "Test recipe",
                     "Test description",
@@ -1078,10 +1078,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheSaveMethod {
+    class TheSaveMethod {
 
         @Test
-        public void ReturnsIdOfSavedRecipe_WhenValidRecipeDtoPassed() {
+        void returnsIdOfSavedRecipeWhenValidRecipeDtoPassed() {
             RecipeDto recipe = TestDataUtil.createTestRecipeDto(
                     1L,
                     "Test recipe",
@@ -1120,7 +1120,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassed() {
+        void throwsNullPointerExceptionWhenNullPassed() {
             RecipeDto recipe = TestDataUtil.createTestRecipeDto(
                     1L,
                     "Test recipe",
@@ -1134,10 +1134,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class ThePartialUpdateMethod {
+    class ThePartialUpdateMethod {
 
         @Test
-        public void ReturnsUpdatedRecipeId_WhenRecipeWithGivenIdExists() {
+        void returnsUpdatedRecipeIdWhenRecipeWithGivenIdExists() {
             RecipeDto recipe = TestDataUtil.createTestRecipeDto(
                     null,
                     "Test recipe",
@@ -1165,7 +1165,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsRecipeNotFoundException_WhenRecipeWithGivenIdNotExists() {
+        void throwsRecipeNotFoundExceptionWhenRecipeDoesNotExist() {
             RecipeDto recipe = TestDataUtil.createTestRecipeDto(
                     null,
                     "Test recipe",
@@ -1185,10 +1185,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheDeleteMethod_ById {
+    class TheDeleteMethod_ById {
 
         @Test
-        public void RepositoryDeleteMethodCalled_WhenRecipeWithGivenIdExists() {
+        void deletesRecipeByIdWhenRecipeExists() {
             when(recipeRepository.existsById(anyLong())).thenReturn(true);
 
             recipeService.delete(1L);
@@ -1197,7 +1197,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsRecipeNotFoundException_WhenRecipeWithGivenIdNotExists() {
+        void throwsRecipeNotFoundExceptionWhenRecipeDoesNotExist() {
             when(recipeRepository.existsById(anyLong())).thenReturn(false);
 
             assertThrows(RecipeNotFoundException.class, () -> recipeService.delete(1L));
@@ -1205,9 +1205,9 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheDeleteMethod_ByRecipeDto {
+    class TheDeleteMethod_ByRecipeDto {
         @Test
-        public void RepositoryDeleteMethodCalled_WhenRecipeExists() {
+        void deletesRecipeUsingDtoWhenRecipeExists() {
             RecipeDto recipe = TestDataUtil.createTestRecipeDto(
                     1L,
                     "Test recipe",
@@ -1237,7 +1237,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ThrowsRecipeNotFoundException_WhenRecipeNotExists() {
+        void throwsRecipeNotFoundExceptionWhenRecipeDoesNotExist() {
             RecipeDto recipe = TestDataUtil.createTestRecipeDto(
                     1L,
                     "Test recipe",
@@ -1266,17 +1266,17 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheExistsMethod_ById {
+    class TheExistsMethod_ById {
 
         @Test
-        public void ReturnsTrue_WhenRecipeWithGivenIdExists() {
+        void returnsTrueWhenRecipeWithGivenIdExists() {
             when(recipeRepository.existsById(anyLong())).thenReturn(true);
 
             assertTrue(recipeService.exists(1L));
         }
 
         @Test
-        public void ReturnsFalse_WhenRecipeWithGivenIdNotExists() {
+        void returnsFalseWhenRecipeDoesNotExist() {
             when(recipeRepository.existsById(anyLong())).thenReturn(false);
 
             assertFalse(recipeService.exists(1L));
@@ -1284,10 +1284,10 @@ class RecipeServiceImplTest {
     }
 
     @Nested
-    public class TheExistsMethod_ByRecipeEntity {
+    class TheExistsMethod_ByRecipeEntity {
 
         @Test
-        public void ReturnsTrue_WhenGivenRecipeExists() {
+        void returnsTrueWhenGivenRecipeExists() {
             RecipeEntity recipeEntity = TestDataUtil.createTestRecipeEntity(
                     1L,
                     "Test recipe",
@@ -1304,7 +1304,7 @@ class RecipeServiceImplTest {
         }
 
         @Test
-        public void ReturnsFalse_WhenGivenRecipeNotExists() {
+        void returnsFalseWhenGivenRecipeDoesNotExist() {
             RecipeEntity recipeEntity = TestDataUtil.createTestRecipeEntity(
                     1L,
                     "Test recipe",

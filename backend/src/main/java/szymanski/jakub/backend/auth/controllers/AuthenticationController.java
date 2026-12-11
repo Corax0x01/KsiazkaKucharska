@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.mail.MessagingException;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -121,7 +122,9 @@ public class AuthenticationController {
     @ResponseStatus(HttpStatus.OK)
     public void activateAccount(
             @Parameter(description = "Account activation token")
-            @RequestParam String token) throws MessagingException {
+            @RequestParam
+            @Pattern(regexp = "[0-9]{6}", message = "Token must be exactly 6 digits")
+            String token) {
         authenticationService.activateAccount(token);
     }
 }

@@ -35,10 +35,10 @@ class IngredientServiceImplTest {
     private IngredientMapperImpl ingredientMapper;
 
     @Nested
-    public class TheFindAllMethod {
+    class TheFindAllMethod {
 
         @Test
-        public void ReturnsListOfAllIngredientDto_WhenThereAreIngredientInDB() {
+        void returnsListOfAllIngredientDtoWhenThereAreIngredientInDb() {
             List<IngredientEntity> ingredientEntities = List.of(
                     TestDataUtil.createTestIngredientEntity(1L, "Sól", new ArrayList<>()),
                     TestDataUtil.createTestIngredientEntity(2L, "Pieprz", new ArrayList<>()),
@@ -64,7 +64,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenThereAreNoIngredientInDB() {
+        void returnsEmptyListWhenThereAreNoIngredientInDb() {
             when(ingredientRepository.findAll()).thenReturn(new ArrayList<>(0));
 
             List<IngredientDto> ingredientDtos = ingredientService.findAll();
@@ -75,10 +75,10 @@ class IngredientServiceImplTest {
     }
 
     @Nested
-    public class TheFindByIdMethod {
+    class TheFindByIdMethod {
 
         @Test
-        public void ReturnsIngredientDto_WhenIngredientWithGivenIdExists() {
+        void returnsIngredientDtoWhenIngredientWithGivenIdExists() {
             Long id = 1L;
             String name = "Sól";
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
@@ -102,7 +102,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithGivenIdNotExists() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithGivenIdNotExists() {
             when(ingredientRepository.findById(1L)).thenReturn(Optional.empty());
 
             IngredientNotFoundException e = assertThrows(IngredientNotFoundException.class,
@@ -112,7 +112,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsArgument() {
+        void throwsNullPointerExceptionWhenNullPassedAsArgument() {
             assertThrows(NullPointerException.class,
                     () -> ingredientService.find((Long) null)
             );
@@ -121,10 +121,10 @@ class IngredientServiceImplTest {
     }
 
     @Nested
-    public class TheFindByNameMethod {
+    class TheFindByNameMethod {
 
         @Test
-        public void ReturnsIngredientDto_WhenIngredientWithGivenNameExists() {
+        void returnsIngredientDtoWhenIngredientWithGivenNameExists() {
             Long id = 1L;
             String name = "Sól";
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
@@ -149,7 +149,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithGivenNameNotExists() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithGivenNameNotExists() {
             when(ingredientRepository.findByName("Sól")).thenReturn(Optional.empty());
 
             IngredientNotFoundException e = assertThrows(IngredientNotFoundException.class,
@@ -159,7 +159,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsArgument() {
+        void throwsNullPointerExceptionWhenNullPassedAsArgument() {
             assertThrows(NullPointerException.class,
                     () -> ingredientService.find((String) null)
             );
@@ -167,10 +167,10 @@ class IngredientServiceImplTest {
     }
 
     @Nested
-    public class TheSaveMethod {
+    class TheSaveMethod {
 
         @Test
-        public void ReturnsIngredientId_WhenIngredientSaved() {
+        void returnsIngredientIdWhenIngredientSaved() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(
                     1L,
                     "Sól"
@@ -192,17 +192,17 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsParameter() {
+        void throwsNullPointerExceptionWhenNullPassedAsParameter() {
             assertThrows(NullPointerException.class, () -> ingredientService.save(null));
         }
 
     }
 
     @Nested
-    public class ThePartialUpdateMethod {
+    class ThePartialUpdateMethod {
 
         @Test
-        public void ReturnsIngredientId_WhenIngredientFoundAndUpdated() {
+        void returnsIngredientIdWhenIngredientFoundAndUpdated() {
             Long id = 1L;
             IngredientDto update = TestDataUtil.createTestIngredientDto(
                     null,
@@ -225,7 +225,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithGivenIdNotExists() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithGivenIdNotExists() {
             Long id = 1L;
             IngredientDto update = TestDataUtil.createTestIngredientDto(
                     null,
@@ -239,7 +239,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAs1ndParameter() {
+        void throwsNullPointerExceptionWhenNullPassedAsFirstParameter() {
             IngredientDto update = TestDataUtil.createTestIngredientDto(
                     null,
                     "Sól"
@@ -251,16 +251,16 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAs2ndParameter() {
+        void throwsNullPointerExceptionWhenNullPassedAsSecondParameter() {
             assertThrows(NullPointerException.class, () -> ingredientService.partialUpdate(1L, null));
         }
     }
 
     @Nested
-    public class TheDeleteByIdMethod {
+    class TheDeleteByIdMethod {
 
         @Test
-        public void ReturnsNothing_WhenIngredientDeleted() {
+        void returnsNothingWhenIngredientDeleted() {
             when(ingredientRepository.existsById(anyLong())).thenReturn(true);
 
             ingredientService.delete(1L);
@@ -269,7 +269,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithGivenIdNotFound() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithGivenIdNotFound() {
             when(ingredientService.exists(anyLong())).thenReturn(false);
 
             assertThrows(IngredientNotFoundException.class,
@@ -278,7 +278,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsParameter() {
+        void throwsNullPointerExceptionWhenNullPassedAsParameter() {
             assertThrows(NullPointerException.class,
                     () -> ingredientService.delete((Long) null)
             );
@@ -286,10 +286,10 @@ class IngredientServiceImplTest {
     }
 
     @Nested
-    public class TheDeleteByNameMethod {
+    class TheDeleteByNameMethod {
 
         @Test
-        public void ReturnsNothing_WhenIngredientDeleted() {
+        void returnsNothingWhenIngredientDeleted() {
             Optional<IngredientEntity> optionalIngredientEntity = Optional.ofNullable(
                     TestDataUtil.createTestIngredientEntity(1L, "Sól", null)
             );
@@ -302,7 +302,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithGivenNameNotFound() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithGivenNameNotFound() {
             when(ingredientRepository.findByName(anyString())).thenReturn(Optional.empty());
 
             assertThrows(IngredientNotFoundException.class,
@@ -311,7 +311,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsParameter() {
+        void throwsNullPointerExceptionWhenNullPassedAsParameter() {
             assertThrows(NullPointerException.class,
                     () -> ingredientService.delete((Long) null)
             );
@@ -319,10 +319,10 @@ class IngredientServiceImplTest {
     }
 
     @Nested
-    public class TheDeleteByIngredientMethod {
+    class TheDeleteByIngredientMethod {
 
         @Test
-        public void ReturnsNothing_WhenIngredientWithBothNotNullParametersPassedAndIngredientExists() {
+        void returnsNothingWhenIngredientWithBothNotNullParametersPassedAndIngredientExists() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(1L, "Sól");
 
             when(ingredientService.exists(anyLong())).thenReturn(true);
@@ -334,7 +334,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ReturnsNothing_WhenIngredientWithNullNamePassedAndIngredientExists() {
+        void returnsNothingWhenIngredientWithNullNamePassedAndIngredientExists() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(1L, null);
 
             when(ingredientService.exists(anyLong())).thenReturn(true);
@@ -346,7 +346,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ReturnsNothing_WhenIngredientWithNullIdPassedAndIngredientExists() {
+        void returnsNothingWhenIngredientWithNullIdPassedAndIngredientExists() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(null, "Sól");
             Optional<IngredientEntity> optionalIngredientEntity = Optional.ofNullable(
                     TestDataUtil.createTestIngredientEntity(1L, "Sól", null)
@@ -361,7 +361,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithBothNotNullParametersPassedAndIngredientNotExists() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithBothNotNullParametersPassedAndIngredientNotExists() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(1L, "Sól");
 
             when(ingredientService.exists(anyLong())).thenReturn(false);
@@ -370,7 +370,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithNullNamePassedAndIngredientNotExists() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithNullNamePassedAndIngredientNotExists() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(1L, null);
 
             when(ingredientService.exists(anyLong())).thenReturn(false);
@@ -379,7 +379,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsIngredientNotFoundException_WhenIngredientWithNullIdPassedAndIngredientNotExists() {
+        void throwsIngredientNotFoundExceptionWhenIngredientWithNullIdPassedAndIngredientNotExists() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(null, "Sól");
 
             when(ingredientRepository.findByName(anyString())).thenReturn(Optional.empty());
@@ -388,30 +388,30 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenBothIngredientFieldsAreNull() {
+        void throwsNullPointerExceptionWhenBothIngredientFieldsAreNull() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(null, null);
 
             assertThrows(NullPointerException.class, () -> ingredientService.delete(ingredientDto));
         }
 
         @Test
-        public void ThrowsNullPointerException_WhenNullPassedAsParameter() {
+        void throwsNullPointerExceptionWhenNullPassedAsParameter() {
             assertThrows(NullPointerException.class, () -> ingredientService.delete((IngredientDto) null));
         }
     }
 
     @Nested
-    public class TheExistsByIdMethod {
+    class TheExistsByIdMethod {
 
         @Test
-        public void ReturnsTrue_WhenIngredientWithGivenIdExists() {
+        void returnsTrueWhenIngredientWithGivenIdExists() {
             when(ingredientRepository.existsById(anyLong())).thenReturn(true);
 
             assertTrue(ingredientService.exists(1L));
         }
 
         @Test
-        public void ReturnsFalse_WhenIngredientWithGivenIdNotExists() {
+        void returnsFalseWhenIngredientWithGivenIdNotExists() {
             when(ingredientRepository.existsById(anyLong())).thenReturn(false);
 
             assertFalse(ingredientService.exists(1L));
@@ -419,10 +419,10 @@ class IngredientServiceImplTest {
     }
 
     @Nested
-    public class TheExistsByNameMethod {
+    class TheExistsByNameMethod {
 
         @Test
-        public void ReturnsTrue_WhenIngredientWithGivenNameExists() {
+        void returnsTrueWhenIngredientWithGivenNameExists() {
             Optional<IngredientEntity> optionalIngredientEntity = Optional.ofNullable(
                     TestDataUtil.createTestIngredientEntity(1L, "Sól", null)
             );
@@ -433,7 +433,7 @@ class IngredientServiceImplTest {
         }
 
         @Test
-        public void ReturnsFalse_WhenIngredientWithGivenNameNotExists() {
+        void returnsFalseWhenIngredientWithGivenNameNotExists() {
             when(ingredientRepository.findByName(anyString())).thenReturn(Optional.empty());
 
             assertFalse(ingredientService.exists("Sól"));

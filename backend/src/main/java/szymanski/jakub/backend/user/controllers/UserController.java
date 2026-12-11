@@ -9,8 +9,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import szymanski.jakub.backend.common.exceptionhandler.ExceptionResponse;
 import szymanski.jakub.backend.role.exceptions.RoleNotFoundException;
@@ -76,7 +79,7 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUser(
             @Parameter(description = "ID of the user to be fetched")
-            @PathVariable("id")
+            @Positive(message = "ID must be positive") @PathVariable("id")
             Long id) {
 
         UserDto user = userService.find(id);
@@ -111,7 +114,7 @@ public class UserController {
                             "email": "test@email.com"
                         }
                         """)))
-            @RequestBody UserDto user) {
+            @RequestBody @Valid UserDto user) {
 
         Long savedUserId = userService.save(
                 user,
@@ -134,6 +137,7 @@ public class UserController {
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "User updated. Responds with user ID",
             content = @Content(mediaType = "application/json")),
+        @ApiResponse(responseCode = "400", description = "Invalid request data", content = @Content),
         @ApiResponse(responseCode = "403", description = "Not authorized", content = @Content),
         @ApiResponse(responseCode = "404", description = "User not found",
             content = @Content(mediaType = "application/json",
@@ -142,7 +146,7 @@ public class UserController {
     @PatchMapping("/{id}")
     public ResponseEntity<Long> partialUpdateUser(
             @Parameter(description = "ID of the user to update")
-            @PathVariable("id")
+            @Positive(message = "ID must be positive") @PathVariable("id")
             Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                 description = "Object that contains data for updating user",
@@ -155,7 +159,7 @@ public class UserController {
                         """)
                 )
             )
-            @RequestBody UserDto user) {
+            @RequestBody @Valid UserDto user) {
 
         Long updatedUserId = userService.partialUpdate(id, user);
         return ResponseEntity.ok(updatedUserId);
@@ -178,7 +182,7 @@ public class UserController {
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     public void deleteUser(
             @Parameter(description = "ID of the user to delete")
-            @PathVariable("id") Long id) {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id) {
         userService.delete(id);
     }
 }

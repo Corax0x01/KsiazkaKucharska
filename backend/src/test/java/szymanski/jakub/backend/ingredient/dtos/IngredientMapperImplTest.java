@@ -20,10 +20,10 @@ class IngredientMapperImplTest {
     private IngredientMapperImpl ingredientMapper;
 
     @Nested
-    public class TheMapToMethod {
+    class TheMapToMethod {
 
         @Test
-        public void ReturnsIngredientDto_WhenValidIngredientEntityPassed() {
+        void returnsIngredientDtoWhenValidIngredientEntityPassed() {
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     1L,
                     "Sól",
@@ -39,7 +39,7 @@ class IngredientMapperImplTest {
         }
 
         @Test
-        public void ReturnsIngredientDtoContainingNullFields_WhenIngredientEntityWithNullFieldsPassed() {
+        void returnsIngredientDtoContainingNullFieldsWhenIngredientEntityWithNullFieldsPassed() {
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
                     "Sól",
@@ -54,16 +54,16 @@ class IngredientMapperImplTest {
         }
 
         @Test
-        public void ThrowsIllegalArgumentException_WhenNullPassed() {
+        void throwsIllegalArgumentExceptionWhenNullPassed() {
             assertThrows(IllegalArgumentException.class, () -> ingredientMapper.mapTo(null));
         }
     }
 
     @Nested
-    public class TheMapFromMethod {
+    class TheMapFromMethod {
 
         @Test
-        public void ReturnsIngredientEntity_WhenValidIngredientDtoPassed() {
+        void returnsIngredientEntityWhenValidIngredientDtoPassed() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(
                     1L,
                     "Sól"
@@ -78,7 +78,7 @@ class IngredientMapperImplTest {
         }
 
         @Test
-        public void ReturnsIngredientEntityWithNullFields_WhenIngredientDtoWithNullFieldsPassed() {
+        void returnsIngredientEntityWithNullFieldsWhenIngredientDtoWithNullFieldsPassed() {
             IngredientDto ingredientDto = TestDataUtil.createTestIngredientDto(
                     null,
                     "Sól"
@@ -93,7 +93,7 @@ class IngredientMapperImplTest {
         }
 
         @Test
-        public void ThrowsIllegalArgumentException_WhenNullPassed() {
+        void throwsIllegalArgumentExceptionWhenNullPassed() {
             assertThrows(IllegalArgumentException.class, () -> ingredientMapper.mapFrom(null));
         }
     }

@@ -9,6 +9,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -66,7 +68,7 @@ public class IngredientController {
     @GetMapping("/{id}")
     public ResponseEntity<IngredientDto> getIngredient(
             @Parameter(description = "ID of ingredient")
-            @PathVariable("id") Long id) {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id) {
 
         IngredientDto ingredient = ingredientService.find(id);
 
@@ -97,7 +99,7 @@ public class IngredientController {
                         }
                     """)
                 ))
-            @RequestBody IngredientDto ingredient) {
+            @Valid @RequestBody IngredientDto ingredient) {
 
         Long savedIngredientId = ingredientService.save(ingredient);
 
@@ -124,7 +126,7 @@ public class IngredientController {
     @PatchMapping("/{id}")
     public ResponseEntity<Long> partialUpdateIngredient(
             @Parameter(description = "ID of ingredient to update")
-            @PathVariable("id") Long id,
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                 description = "Object that contains data for updating ingredient",
                 content = @Content(mediaType = "application/json",
@@ -135,7 +137,7 @@ public class IngredientController {
                         }
                     """)
                 ))
-            @RequestBody IngredientDto ingredient) {
+            @Valid @RequestBody IngredientDto ingredient) {
 
         Long updatedIngredientId = ingredientService.partialUpdate(id, ingredient);
 
@@ -157,7 +159,7 @@ public class IngredientController {
     })
     @DeleteMapping("/{id}")
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
-    public void deleteIngredient(@PathVariable final Long id) {
+    public void deleteIngredient(@Positive(message = "ID must be positive") @PathVariable final Long id) {
         ingredientService.delete(id);
     }
 }

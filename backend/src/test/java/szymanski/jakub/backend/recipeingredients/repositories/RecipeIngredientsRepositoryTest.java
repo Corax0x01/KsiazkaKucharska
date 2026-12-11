@@ -30,10 +30,10 @@ class RecipeIngredientsRepositoryTest {
     private TestEntityManager entityManager;
 
     @Nested
-    public class TheFindAllByRecipeEntityIdMethod {
+    class TheFindAllByRecipeEntityIdMethod {
 
         @Test
-        public void ReturnsListOfRecipeIngredients_WhenThereAreRecipeIngredientsAssociatedWithGivenRecipe() {
+        void returnsListOfRecipeIngredientsWhenThereAreRecipeIngredientsAssociatedWithGivenRecipe() {
             RecipeEntity recipeEntity1 = TestDataUtil.createTestRecipeEntity(
                     null,
                     "Test recipe 1",
@@ -120,7 +120,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenThereAreNoRecipeIngredientsAssociatedWithGivenRecipeAndThereAreEntitiesInDb() {
+        void returnsEmptyListWhenThereAreNoRecipeIngredientsAssociatedWithGivenRecipeAndThereAreEntitiesInDb() {
             RecipeEntity recipeEntity1 = TestDataUtil.createTestRecipeEntity(
                     null,
                     "Test recipe 1",
@@ -170,7 +170,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenThereAreNoRecipeIngredientsAssociatedWithGivenRecipeAndThereAreNoEntitiesInDb() {
+        void returnsEmptyListWhenThereAreNoRecipeIngredientsAssociatedWithGivenRecipeAndThereAreNoEntitiesInDb() {
 
             Optional<List<RecipeIngredientEntity>> returnedRecipeIngredients =
                     recipeIngredientsRepository.findAllByRecipeEntityId(Long.MAX_VALUE);
@@ -180,7 +180,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenNullPassedAsRecipeId() {
+        void returnsEmptyListWhenNullPassedAsRecipeId() {
             Optional<List<RecipeIngredientEntity>> returnedRecipeIngredients = recipeIngredientsRepository.findAllByRecipeEntityId(null);
 
             assertTrue(returnedRecipeIngredients.isPresent());
@@ -189,10 +189,10 @@ class RecipeIngredientsRepositoryTest {
     }
 
     @Nested
-    public class TheFindAllByIngredientEntityIdMethod {
+    class TheFindAllByIngredientEntityIdMethod {
 
         @Test
-        public void ReturnsListOfRecipeIngredients_WhenThereAreRecipeIngredientsAssociatedWithGivenIngredient() {
+        void returnsListOfRecipeIngredientsWhenThereAreRecipeIngredientsAssociatedWithGivenIngredient() {
             RecipeEntity recipeEntity1 = TestDataUtil.createTestRecipeEntity(
                     null,
                     "Test recipe 1",
@@ -278,7 +278,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenThereAreNoRecipeIngredientsAssociatedWithGivenIngredientAndThereAreEntitiesInDb() {
+        void returnsEmptyListWhenThereAreNoRecipeIngredientsAssociatedWithGivenIngredientAndThereAreEntitiesInDb() {
             RecipeEntity recipeEntity1 = TestDataUtil.createTestRecipeEntity(
                     null,
                     "Test recipe 1",
@@ -335,7 +335,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenThereAreNoRecipeIngredientsAssociatedWithGivenIngredientAndThereAreNoEntitiesInDb() {
+        void returnsEmptyListWhenThereAreNoRecipeIngredientsAssociatedWithGivenIngredientAndThereAreNoEntitiesInDb() {
 
             Optional<List<RecipeIngredientEntity>> returnedRecipeIngredients =
                     recipeIngredientsRepository.findAllByIngredientEntityId(Long.MAX_VALUE);
@@ -345,7 +345,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyList_WhenNullPassedAsIngredientId() {
+        void returnsEmptyListWhenNullPassedAsIngredientId() {
             Optional<List<RecipeIngredientEntity>> returnedRecipeIngredients = recipeIngredientsRepository.findAllByIngredientEntityId(null);
 
             assertTrue(returnedRecipeIngredients.isPresent());
@@ -354,10 +354,10 @@ class RecipeIngredientsRepositoryTest {
     }
 
     @Nested
-    public class TheFindByRecipeEntityIdAndIngredientEntityIdMethod {
+    class TheFindByRecipeEntityIdAndIngredientEntityIdMethod {
 
         @Test
-        public void ReturnsOptionalOfRecipeIngredients_WhenThereIsRecipeIngredientAssociatedWithBothRecipeAndIngredient() {
+        void returnsOptionalOfRecipeIngredientsWhenThereIsRecipeIngredientAssociatedWithBothRecipeAndIngredient() {
             RecipeIngredientEntity relation = persistRelation("Sól", "Pancakes", "1 szczypta");
 
             Optional<RecipeIngredientEntity> result =
@@ -371,7 +371,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenThereIsNoRecipeIngredientAssociatedWithBothRecipeAndIngredientAndThereAreEntitiesInDb() {
+        void returnsEmptyOptionalWhenThereIsNoRecipeIngredientAssociatedWithBothRecipeAndIngredientAndThereAreEntitiesInDb() {
             RecipeIngredientEntity relation = persistRelation("Sól", "Pancakes", "1 szczypta");
 
             Optional<RecipeIngredientEntity> result =
@@ -382,7 +382,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenThereIsNoRecipeIngredientAssociatedWithBothRecipeAndIngredientAndThereAreNoEntitiesInDb() {
+        void returnsEmptyOptionalWhenThereIsNoRecipeIngredientAssociatedWithBothRecipeAndIngredientAndThereAreNoEntitiesInDb() {
             Optional<RecipeIngredientEntity> result =
                     recipeIngredientsRepository.findByRecipeEntityIdAndIngredientEntityId(1L, 1L);
 
@@ -390,7 +390,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenNullPassedAsRecipeId() {
+        void returnsEmptyOptionalWhenNullPassedAsRecipeId() {
             RecipeIngredientEntity relation = persistRelation("Sól", "Pancakes", "1 szczypta");
 
             Optional<RecipeIngredientEntity> result =
@@ -401,7 +401,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenNullPassedAsIngredientId() {
+        void returnsEmptyOptionalWhenNullPassedAsIngredientId() {
             RecipeIngredientEntity relation = persistRelation("Sól", "Pancakes", "1 szczypta");
 
             Optional<RecipeIngredientEntity> result =
@@ -412,7 +412,7 @@ class RecipeIngredientsRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenNullPassedAsRecipeIdAndIngredientId() {
+        void returnsEmptyOptionalWhenNullPassedAsRecipeIdAndIngredientId() {
             RecipeIngredientEntity relation = persistRelation("Sól", "Pancakes", "1 szczypta");
 
             Optional<RecipeIngredientEntity> result =

@@ -1,6 +1,5 @@
 package szymanski.jakub.backend.support.utils;
 
-import lombok.NoArgsConstructor;
 import szymanski.jakub.backend.ingredient.dtos.IngredientDto;
 import szymanski.jakub.backend.recipe.TagsEnum;
 import szymanski.jakub.backend.recipe.dtos.IngredientQuantityDto;
@@ -17,8 +16,10 @@ import szymanski.jakub.backend.user.entities.UserEntity;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@NoArgsConstructor
 public final class TestDataUtil {
+
+    private TestDataUtil() {
+    }
 
     public static IngredientEntity createTestIngredientEntity(
             Long id,

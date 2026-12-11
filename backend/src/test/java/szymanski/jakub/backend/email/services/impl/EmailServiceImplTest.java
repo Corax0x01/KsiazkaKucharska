@@ -4,11 +4,13 @@ import jakarta.mail.internet.MimeMessage;
 import jakarta.mail.Session;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.thymeleaf.context.Context;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 import szymanski.jakub.backend.email.EmailTemplateName;
+import szymanski.jakub.backend.email.exceptions.EmailDeliveryException;
 
 import java.util.Properties;
 
@@ -58,5 +60,18 @@ class EmailServiceImplTest {
 
         verify(templateEngine).process(eq("confirm_email"), any(Context.class));
         verify(mailSender).send(message);
+    }
+
+    @Test
+    void throwsEmailDeliveryException_WhenMailServerRejectsMessage() {
+        when(templateEngine.process(eq("activate_account"), any(Context.class))).thenReturn("<p>Activate</p>");
+        doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(message);
+
+        EmailDeliveryException exception = assertThrows(EmailDeliveryException.class,
+                () -> emailService.sendEmail("chef@example.com", "Chef", EmailTemplateName.ACTIVATE_ACCOUNT,
+                        "https://example.test/activate", "123456", "Activate account"));
+
+        assertEquals(EmailDeliveryException.MESSAGE, exception.getMessage());
+        assertInstanceOf(MailSendException.class, exception.getCause());
     }
 }
