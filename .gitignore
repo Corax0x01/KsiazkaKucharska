@@ -53,3 +53,6 @@ backend/src/main/resources/application.yml
 backend/src/main/resources/application-dev.yml
 backend/src/test/resources/application.yml
 backend/src/test/resources/application-test.yml
+
+# AI assistant generated files
+/.junie
