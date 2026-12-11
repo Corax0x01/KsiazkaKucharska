@@ -9,6 +9,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -46,7 +49,7 @@ public class RecipeIngredientsController {
     @GetMapping("/recipes/{id}/ingredients")
     public ResponseEntity<List<RecipeIngredientDto>> getRecipeIngredients(
             @Parameter(description = "ID of recipe which ingredients are to be found")
-            @PathVariable("id") Long recipeId)  {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long recipeId)  {
 
         List<RecipeIngredientDto> recipeIngredients = recipeIngredientsService.findRecipeIngredients(recipeId);
         return ResponseEntity.ok(recipeIngredients);
@@ -71,7 +74,7 @@ public class RecipeIngredientsController {
     @GetMapping("/ingredients/{id}/recipes")
     public ResponseEntity<List<RecipeDto>> getIngredientRecipes(
             @Parameter(description = "ID of ingredient that recipe must contain")
-            @PathVariable("id") Long ingredientId) {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long ingredientId) {
 
         List<RecipeDto> ingredientRecipes = recipeIngredientsService.findIngredientRecipes(ingredientId);
         return ResponseEntity.ok(ingredientRecipes);
@@ -102,7 +105,8 @@ public class RecipeIngredientsController {
                         ["Kurczak", "Makaron", "Pomidory suszone"]
                     """))
             )
-            @RequestBody List<String> ingredients) {
+            @RequestBody @NotEmpty(message = "Ingredient list must not be empty")
+            List<@NotBlank(message = "Ingredient cannot be blank") String> ingredients) {
         List<RecipeDto> recipes = recipeIngredientsService.findRecipesByIngredients(ingredients);
         return ResponseEntity.ok(recipes);
     }

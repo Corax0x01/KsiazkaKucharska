@@ -8,8 +8,11 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,7 +50,7 @@ public class FileUploadController {
     @GetMapping("/{filename}")
     public ResponseEntity<Resource> getFile(
             @Parameter(description = "Name of file")
-            @PathVariable("filename") String filename) {
+            @PathVariable("filename") @NotBlank(message = "Filename cannot be blank") String filename) {
 
         Resource file = fileUploadService.loadAsResource(filename);
 
@@ -77,7 +80,7 @@ public class FileUploadController {
             ))
             @RequestParam("file") MultipartFile file,
             @Parameter(description = "ID of recipe that file is attached to")
-            @RequestParam("recipeId") Long recipeId)   {
+            @Positive(message = "ID must be positive") @RequestParam("recipeId") Long recipeId)   {
 
         fileUploadService.upload(file, recipeId);
     }
@@ -99,7 +102,7 @@ public class FileUploadController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteFile(
             @Parameter(description = "Name of file to delete")
-            @PathVariable("filename") String filename) {
+            @PathVariable("filename") @NotBlank(message = "Filename cannot be blank") String filename) {
 
         fileUploadService.delete(filename);
     }

@@ -97,6 +97,12 @@ class FileUploadServiceImplTest {
     }
 
     @Test
+    void reportsMissingFileWhenDeleting() {
+        assertThrows(UploadedFileNotFoundException.class,
+                () -> fileUploadService.delete("missing.png"));
+    }
+
+    @Test
     void rejectsBlankUploadLocation() {
         FileUploadProperties properties = new FileUploadProperties();
         properties.setLocation("  ");

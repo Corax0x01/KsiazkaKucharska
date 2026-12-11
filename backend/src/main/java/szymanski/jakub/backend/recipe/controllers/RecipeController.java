@@ -10,6 +10,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
@@ -39,7 +41,7 @@ public class RecipeController {
      * Fetches all recipes optionally filtered by tags.
      *
      * @param   tagsEnumList        optional list of {@link TagsEnum tags} of recipe
-     * @param   pageable            pagination info
+     * @param   pageable            pagination information
      * @return                      {@link ResponseEntity} containing all {@link RecipeDto} objects
      *                              matching given tags with pagination, all recipes when there are no tags given
      */
@@ -58,7 +60,7 @@ public class RecipeController {
                     """)
                 )
             )
-            @RequestBody(required = false) List<TagsEnum> tagsEnumList,
+            @RequestBody(required = false) List<@NotNull(message = "Tag cannot be null") TagsEnum> tagsEnumList,
             @ParameterObject Pageable pageable) {
 
         Page<RecipeDto> recipes;
@@ -116,7 +118,7 @@ public class RecipeController {
     public ResponseEntity<Page<RecipeDto>> getRecipesByAuthor(
             @ParameterObject Pageable pageable,
             @Parameter(description = "ID of author")
-            @PathVariable("id") Long id ) {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id ) {
         Page<RecipeDto> recipes = recipeService.findAllByAuthor(pageable, id);
 
         return ResponseEntity.ok(recipes);
@@ -142,7 +144,7 @@ public class RecipeController {
     @GetMapping("/{id}")
     public ResponseEntity<RecipeDto> getRecipe(
             @Parameter(description = "ID of recipe to find")
-            @PathVariable("id") Long id) {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id) {
 
         RecipeDto recipe = recipeService.find(id);
         return ResponseEntity.ok(recipe);
@@ -188,7 +190,7 @@ public class RecipeController {
     @PatchMapping("/{id}")
     public ResponseEntity<Long> partialUpdateRecipe(
             @Parameter(description = "ID of recipe to update")
-            @PathVariable("id") Long id,
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                 description = "Object that contains data for updating recipe",
                 content = @Content(mediaType = "application/json",
@@ -200,7 +202,7 @@ public class RecipeController {
                         }
                     """))
             )
-            @RequestBody RecipeDto recipe) {
+            @RequestBody @Valid RecipeDto recipe) {
 
         Long updatedRecipeId = recipeService.partialUpdate(id, recipe);
 
@@ -224,7 +226,7 @@ public class RecipeController {
     @ResponseStatus(code = HttpStatus.NO_CONTENT)
     public void deleteRecipe(
             @Parameter(description = "ID of recipe to delete")
-            @PathVariable("id") Long id) {
+            @Positive(message = "ID must be positive") @PathVariable("id") Long id) {
         recipeService.delete(id);
     }
 

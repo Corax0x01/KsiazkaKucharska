@@ -1,16 +1,15 @@
 package szymanski.jakub.backend.recipeingredients.controllers;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import szymanski.jakub.backend.support.SecurityMockMvcTest;
 import szymanski.jakub.backend.support.utils.TestDataUtil;
 import szymanski.jakub.backend.ingredient.dtos.IngredientDto;
 import szymanski.jakub.backend.ingredient.exceptions.IngredientNotFoundException;
@@ -18,23 +17,22 @@ import szymanski.jakub.backend.recipe.TagsEnum;
 import szymanski.jakub.backend.recipe.dtos.RecipeDto;
 import szymanski.jakub.backend.recipe.exceptions.RecipeNotFoundException;
 import szymanski.jakub.backend.recipeingredients.dtos.RecipeIngredientDto;
-import szymanski.jakub.backend.recipeingredients.services.impl.RecipeIngredientsServiceImpl;
+import szymanski.jakub.backend.recipeingredients.services.RecipeIngredientsService;
 
-import java.util.Collections;
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
+import static org.hamcrest.Matchers.containsInAnyOrder;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.INGREDIENT_NOT_FOUND;
 import static szymanski.jakub.backend.common.exceptionhandler.BusinessErrorCodesEnum.RECIPE_NOT_FOUND;
 
 @SpringBootTest
-@SecurityMockMvcTest
+@AutoConfigureMockMvc
 @ActiveProfiles("test")
 class RecipeIngredientsControllerTest {
 
@@ -42,16 +40,19 @@ class RecipeIngredientsControllerTest {
     private MockMvc mockMvc;
 
     @MockitoBean
-    private RecipeIngredientsServiceImpl recipeIngredientsService;
+    private RecipeIngredientsService recipeIngredientsService;
 
     @Nested
-    public class TheGetRecipeIngredientsMethod {
-        private final String url = "/recipes/1/ingredients";
+    class TheGetRecipeIngredientsMethod {
+        private final String url = "/recipes/{id}/ingredients";
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndListOfAllIngredientsFromGivenRecipe_WhenRecipeWithGivenIdExistsAndAuthenticated() throws Exception {
-            String expectedContent = "[{\"id\":1,\"recipe\":{\"id\":1,\"title\":\"Test recipe\",\"description\":\"Test description\",\"imageName\":\"Test image\",\"tags\":[\"CAKE\"],\"user\":null},\"ingredient\":{\"id\":1,\"name\":\"Test ingredient 1\"},\"quantity\":\"1 sztuka\"},{\"id\":2,\"recipe\":{\"id\":1,\"title\":\"Test recipe\",\"description\":\"Test description\",\"imageName\":\"Test image\",\"tags\":[\"CAKE\"],\"user\":null},\"ingredient\":{\"id\":2,\"name\":\"Test ingredient 2\"},\"quantity\":\"szczypta\"}]";
+        void respondsWithOkStatusAndListOfAllIngredientsFromGivenRecipeWhenRecipeWithGivenIdExists() throws Exception {
+            String expectedContent = """
+                    [{"id":1,"recipe":{"id":1,"title":"Test recipe","description":"Test description","imageName":"Test image","tags":["CAKE"],"user":null},"ingredient":{"id":1,"name":"Test ingredient 1"},"quantity":"1 sztuka"},
+                    {"id":2,"recipe":{"id":1,"title":"Test recipe","description":"Test description","imageName":"Test image","tags":["CAKE"],"user":null},"ingredient":{"id":2,"name":"Test ingredient 2"},"quantity":"szczypta"}]
+                    """;
             RecipeDto recipeDto = TestDataUtil.createTestRecipeDto(
                     1L,
                     "Test recipe",
@@ -69,47 +70,94 @@ class RecipeIngredientsControllerTest {
                     TestDataUtil.createTestRecipeIngredientDto(2L, recipeDto, ingredientDtos.get(1), "szczypta")
             );
 
-            when(recipeIngredientsService.findRecipeIngredients(anyLong())).thenReturn(recipeIngredientDtos);
+            when(recipeIngredientsService.findRecipeIngredients(1L)).thenReturn(recipeIngredientDtos);
 
-            mockMvc.perform(get(url)
+            mockMvc.perform(get(url, 1L)
                             .accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
-                    .andExpect(content().string(expectedContent));
-        }
+                    .andExpect(content().json(expectedContent));
 
-        @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(get(url)
-                            .accept(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isForbidden());
+            verify(recipeIngredientsService).findRecipeIngredients(1L);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithNotFoundStatusAndRecipeNotFoundException_WhenRecipeWithGivenIdNotFound() throws Exception {
+        void respondsWithOkStatusAndEmptyListWhenRecipeHasNoIngredients() throws Exception {
+            when(recipeIngredientsService.findRecipeIngredients(1L)).thenReturn(List.of());
+
+            mockMvc.perform(get(url, 1L).accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(content().json("[]"));
+
+            verify(recipeIngredientsService).findRecipeIngredients(1L);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenRecipeIdIsNotPositive() throws Exception {
+            for (String id : List.of("0", "-1")) {
+                mockMvc.perform(get(url, id)
+                                .accept(MediaType.APPLICATION_JSON))
+                        .andExpect(status().isBadRequest())
+                        .andExpect(jsonPath("$.validationErrors").value(
+                                containsInAnyOrder("ID must be positive")
+                        ));
+            }
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusAndTypeErrorDetailsWhenRecipeIdIsNotNumeric() throws Exception {
+            mockMvc.perform(get(url, "not-a-number")
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorDescription").value("Wrong parameter type provided"))
+                    .andExpect(jsonPath("$.error").value("Invalid value for parameter 'id'."));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
+            mockMvc.perform(get(url, 1L)
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isForbidden());
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithNotFoundStatusAndRecipeNotFoundExceptionWhenRecipeWithGivenIdNotFound() throws Exception {
             String message = "Test exception thrown";
 
-            when(recipeIngredientsService.findRecipeIngredients(anyLong())).thenThrow(new RecipeNotFoundException(message));
+            when(recipeIngredientsService.findRecipeIngredients(1L)).thenThrow(new RecipeNotFoundException(message));
 
-            mockMvc.perform(get(url)
+            mockMvc.perform(get(url, 1L)
                             .accept(MediaType.APPLICATION_JSON))
-                    .andDo(print())
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.businessErrorCode").value(RECIPE_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(RECIPE_NOT_FOUND.getDescription()))
                     .andExpect(jsonPath("$.error").value(message));
+
+            verify(recipeIngredientsService).findRecipeIngredients(1L);
         }
     }
 
     @Nested
-    public class TheGetIngredientRecipesMethod {
+    class TheGetIngredientRecipesMethod {
 
-        private final String url = "/ingredients/1/recipes";
+        private final String url = "/ingredients/{id}/recipes";
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndAllRecipesThatContainsGivenIngredient_WhenIngredientIdPassedAndAuthenticated() throws Exception {
-            String expectedContent = "[{\"id\":1,\"title\":\"Test recipe 1\",\"description\":\"Test description 1\",\"imageName\":\"Test image 1\",\"tags\":[\"DRINK\"],\"user\":null},{\"id\":2,\"title\":\"Test recipe 2\",\"description\":\"Test description 2\",\"imageName\":\"Test image 2\",\"tags\":[\"DRINK\"],\"user\":null}]";
+        void respondsWithOkStatusAndAllRecipesThatContainsGivenIngredientWhenIngredientIdPassed() throws Exception {
+            String expectedContent = """
+                    [{"id":1,"title":"Test recipe 1","description":"Test description 1","imageName":"Test image 1","tags":["DRINK"],"user":null},
+                    {"id":2,"title":"Test recipe 2","description":"Test description 2","imageName":"Test image 2","tags":["DRINK"],"user":null}]
+                    """;
             List<RecipeDto> recipeDtos = List.of(
                     TestDataUtil.createTestRecipeDto(
                             1L,
@@ -128,46 +176,94 @@ class RecipeIngredientsControllerTest {
 
             );
 
-            when(recipeIngredientsService.findIngredientRecipes(anyLong())).thenReturn(recipeDtos);
+            when(recipeIngredientsService.findIngredientRecipes(1L)).thenReturn(recipeDtos);
 
-            mockMvc.perform(get(url)
+            mockMvc.perform(get(url, 1L)
                             .accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isOk())
-                    .andExpect(content().string(expectedContent));
-        }
+                    .andExpect(content().json(expectedContent));
 
-        @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
-            mockMvc.perform(get(url)
-                            .accept(MediaType.APPLICATION_JSON))
-                    .andExpect(status().isForbidden());
+            verify(recipeIngredientsService).findIngredientRecipes(1L);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithNotFoundStatusAndIngredientNotFoundException_WhenIngredientWithGivenIdNotExists() throws Exception {
+        void respondsWithOkStatusAndEmptyListWhenIngredientIsUsedByNoRecipes() throws Exception {
+            when(recipeIngredientsService.findIngredientRecipes(1L)).thenReturn(List.of());
+
+            mockMvc.perform(get(url, 1L).accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isOk())
+                    .andExpect(content().json("[]"));
+
+            verify(recipeIngredientsService).findIngredientRecipes(1L);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenIngredientIdIsNotPositive() throws Exception {
+            for (String id : List.of("0", "-1")) {
+                mockMvc.perform(get(url, id)
+                                .accept(MediaType.APPLICATION_JSON))
+                        .andExpect(status().isBadRequest())
+                        .andExpect(jsonPath("$.validationErrors").value(
+                                containsInAnyOrder("ID must be positive")
+                        ));
+            }
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusAndTypeErrorDetailsWhenIngredientIdIsNotNumeric() throws Exception {
+            mockMvc.perform(get(url, "not-a-number")
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.businessErrorDescription").value("Wrong parameter type provided"))
+                    .andExpect(jsonPath("$.error").value("Invalid value for parameter 'id'."));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
+            mockMvc.perform(get(url, 1L)
+                            .accept(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isForbidden());
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithNotFoundStatusAndIngredientNotFoundExceptionWhenIngredientWithGivenIdNotExists() throws Exception {
             String message = "Test exception thrown";
 
-            when(recipeIngredientsService.findIngredientRecipes(anyLong())).thenThrow(new IngredientNotFoundException(message));
+            when(recipeIngredientsService.findIngredientRecipes(1L)).thenThrow(new IngredientNotFoundException(message));
 
-            mockMvc.perform(get(url)
+            mockMvc.perform(get(url, 1L)
                             .accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.businessErrorCode").value(INGREDIENT_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(INGREDIENT_NOT_FOUND.getDescription()))
                     .andExpect(jsonPath("$.error").value(message));
+
+            verify(recipeIngredientsService).findIngredientRecipes(1L);
         }
     }
 
     @Nested
-    public class TheGetRecipesByIngredientsMethod {
+    class TheGetRecipesByIngredientsMethod {
 
         private final String url = "/recipes/ingredients";
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndRecipesContainingGivenIngredients_WhenListOfIngredientsPassed() throws Exception {
-            String expectedContent = "[{\"id\":1,\"title\":\"Test title 1\",\"description\":\"Test description 1\",\"imageName\":\"Test image 1\",\"tags\":[\"BREAKFAST\",\"SALAD\"],\"user\":null},{\"id\":2,\"title\":\"Test title 2\",\"description\":\"Test description 2\",\"imageName\":\"Test image 2\",\"tags\":[\"DINNER\"],\"user\":null}]";
+        void respondsWithOkStatusAndRecipesContainingGivenIngredientsWhenListOfIngredientsPassed() throws Exception {
+            String expectedContent = """
+                    [{"id":1,"title":"Test title 1","description":"Test description 1","imageName":"Test image 1","tags":["BREAKFAST","SALAD"],"user":null},
+                    {"id":2,"title":"Test title 2","description":"Test description 2","imageName":"Test image 2","tags":["DINNER"],"user":null}]
+                    """;
             List<String> content = List.of("Sól", "Pieprz");
             List<RecipeDto> recipesToReturn = List.of(
                     TestDataUtil.createTestRecipeDto(
@@ -187,56 +283,170 @@ class RecipeIngredientsControllerTest {
                     )
             );
 
-            when(recipeIngredientsService.findRecipesByIngredients(anyList())).thenReturn(recipesToReturn);
+            when(recipeIngredientsService.findRecipesByIngredients(content)).thenReturn(recipesToReturn);
 
             mockMvc.perform(post(url)
                             .accept(MediaType.APPLICATION_JSON)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(new ObjectMapper().writeValueAsString(content)))
+                            .content("[\"Sól\",\"Pieprz\"]"))
                     .andExpect(status().isOk())
-                    .andExpect(content().string(expectedContent));
+                    .andExpect(content().json(expectedContent));
+
+            verify(recipeIngredientsService).findRecipesByIngredients(content);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithOkStatusAndAllRecipes_WhenEmptyListPassed() throws Exception {
-            List<String> content = List.of("Sól", "Pieprz");
-            List<RecipeDto> recipesToReturn = Collections.emptyList();
-
-            when(recipeIngredientsService.findRecipesByIngredients(anyList())).thenReturn(recipesToReturn);
+        void respondsWithOkStatusAndEmptyListWhenNoRecipesContainAllIngredients() throws Exception {
+            List<String> ingredients = List.of("Sól", "Pieprz");
+            when(recipeIngredientsService.findRecipesByIngredients(ingredients)).thenReturn(List.of());
 
             mockMvc.perform(post(url)
                             .accept(MediaType.APPLICATION_JSON)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(new ObjectMapper().writeValueAsString(content)))
+                            .content("[\"Sól\",\"Pieprz\"]"))
                     .andExpect(status().isOk())
-                    .andExpect(jsonPath("$").isEmpty());
+                    .andExpect(content().json("[]"));
+
+            verify(recipeIngredientsService).findRecipesByIngredients(ingredients);
         }
 
         @Test
-        public void RespondsWithForbiddenStatus_WhenNotAuthenticated() throws Exception {
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenEmptyListPassed() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("[]"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors").value(
+                            containsInAnyOrder("Ingredient list must not be empty")
+                    ));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenIngredientListIsNull() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("null"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenIngredientListContainsNull() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("[null]"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors").value(
+                            containsInAnyOrder("Ingredient cannot be blank")
+                    ));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenIngredientListContainsBlankValue() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("[\"   \"]"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.validationErrors").value(
+                            containsInAnyOrder("Ingredient cannot be blank")
+                    ));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        void respondsWithForbiddenStatusWhenNotAuthenticated() throws Exception {
             mockMvc.perform(post(url)
                             .accept(MediaType.APPLICATION_JSON))
                     .andExpect(status().isForbidden());
+
+            verifyNoInteractions(recipeIngredientsService);
         }
 
         @Test
         @WithMockUser
-        public void RespondsWithNotFoundStatusAndIngredientNotFoundException_WhenNotExistingIngredientPassed() throws Exception {
+        void respondsWithBadRequestStatusWhenRequestBodyIsMissing() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithUnsupportedMediaTypeStatusWhenRequestIsNotJson() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.TEXT_PLAIN)
+                            .content("Sól"))
+                    .andExpect(status().isUnsupportedMediaType());
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenJsonBodyIsMalformed() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("[\"Sól\""))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithBadRequestStatusWhenJsonBodyIsNotAnArray() throws Exception {
+            mockMvc.perform(post(url)
+                            .accept(MediaType.APPLICATION_JSON)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"ingredients\":[\"Sól\"]}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error").value("Request body is missing or malformed"));
+
+            verifyNoInteractions(recipeIngredientsService);
+        }
+
+        @Test
+        @WithMockUser
+        void respondsWithNotFoundStatusAndIngredientNotFoundExceptionWhenNotExistingIngredientPassed() throws Exception {
             List<String> content = List.of("Sól", "Pieprz");
 
             String message = "Test exception thrown";
 
-            when(recipeIngredientsService.findRecipesByIngredients(anyList())).thenThrow(new IngredientNotFoundException(message));
+            when(recipeIngredientsService.findRecipesByIngredients(content)).thenThrow(new IngredientNotFoundException(message));
 
             mockMvc.perform(post(url)
                             .accept(MediaType.APPLICATION_JSON)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(new ObjectMapper().writeValueAsString(content)))
+                            .content("[\"Sól\",\"Pieprz\"]"))
                     .andExpect(status().isNotFound())
                     .andExpect(jsonPath("$.businessErrorCode").value(INGREDIENT_NOT_FOUND.getCode()))
                     .andExpect(jsonPath("$.businessErrorDescription").value(INGREDIENT_NOT_FOUND.getDescription()))
                     .andExpect(jsonPath("$.error").value(message));
+
+            verify(recipeIngredientsService).findRecipesByIngredients(content);
         }
     }
 }

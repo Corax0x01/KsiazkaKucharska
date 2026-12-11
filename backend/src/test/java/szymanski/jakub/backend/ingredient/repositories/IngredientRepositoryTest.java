@@ -25,10 +25,10 @@ class IngredientRepositoryTest {
     private TestEntityManager entityManager;
 
     @Nested
-    public class TheFindByNameMethod {
+    class TheFindByNameMethod {
 
         @Test
-        public void ReturnsOptionalContainingIngredientEntity_WhenIngredientWithGivenNameExists() {
+        void returnsOptionalContainingIngredientEntityWhenIngredientWithGivenNameExists() {
             String name = "Sól";
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
@@ -46,7 +46,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenIngredientWithGivenNameNotExistsAndDbIsEmpty() {
+        void returnsEmptyOptionalWhenIngredientWithGivenNameNotExistsAndDbIsEmpty() {
             Optional<IngredientEntity> foundIngredientEntity = ingredientRepository.findByName("Sól");
 
             assertNotNull(foundIngredientEntity);
@@ -54,7 +54,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenIngredientWithGivenNameNotExistsAndDbIsNotEmpty() {
+        void returnsEmptyOptionalWhenIngredientWithGivenNameNotExistsAndDbIsNotEmpty() {
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
                     "Pieprz",
@@ -70,7 +70,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenNullPassedAsParameterAndDbIsEmpty() {
+        void returnsEmptyOptionalWhenNullPassedAsParameterAndDbIsEmpty() {
             Optional<IngredientEntity> foundIngredientEntity = ingredientRepository.findByName("Sól");
 
             assertNotNull(foundIngredientEntity);
@@ -78,7 +78,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyOptional_WhenNullPassedAsParameterAndDbIsNotEmpty() {
+        void returnsEmptyOptionalWhenNullPassedAsParameterAndDbIsNotEmpty() {
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
                     "Pieprz",
@@ -95,10 +95,10 @@ class IngredientRepositoryTest {
     }
 
     @Nested
-    public class TheDeleteByNameMethod {
+    class TheDeleteByNameMethod {
 
         @Test
-        public void DeletesIngredient_WhenIngredientWithGivenNameExists() {
+        void deletesIngredientWhenIngredientWithGivenNameExists() {
             String name = "Sól";
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
@@ -119,7 +119,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void DoesNothing_WhenIngredientWithGivenNameNotExistsAndDbIsEmpty() {
+        void doesNothingWhenIngredientWithGivenNameNotExistsAndDbIsEmpty() {
 
             assertEquals(0, ingredientRepository.findAll().size());
 
@@ -129,7 +129,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void DoesNothing_WhenIngredientWithGivenNameNotExistsAndDbIsNotEmpty() {
+        void doesNothingWhenIngredientWithGivenNameNotExistsAndDbIsNotEmpty() {
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
                     "Pieprz",
@@ -146,7 +146,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void DoesNothing_WhenNullIsPassedAsParameterAndDbIsEmpty() {
+        void doesNothingWhenNullIsPassedAsParameterAndDbIsEmpty() {
 
             assertTrue(ingredientRepository.findAll().isEmpty());
 
@@ -156,7 +156,7 @@ class IngredientRepositoryTest {
         }
 
         @Test
-        public void DoesNothing_WhenNullIsPassedAsParameterAndDbIsNotEmpty() {
+        void doesNothingWhenNullIsPassedAsParameterAndDbIsNotEmpty() {
             IngredientEntity ingredientEntity = TestDataUtil.createTestIngredientEntity(
                     null,
                     "Pieprz",

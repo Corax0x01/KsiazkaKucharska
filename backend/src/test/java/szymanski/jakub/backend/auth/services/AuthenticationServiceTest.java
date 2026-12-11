@@ -1,6 +1,5 @@
 package szymanski.jakub.backend.auth.services;
 
-import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -19,6 +18,7 @@ import szymanski.jakub.backend.auth.dtos.requests.AuthenticationRequest;
 import szymanski.jakub.backend.auth.dtos.requests.RegistrationRequest;
 import szymanski.jakub.backend.auth.services.impl.AuthenticationServiceImpl;
 import szymanski.jakub.backend.email.EmailTemplateName;
+import szymanski.jakub.backend.email.exceptions.EmailDeliveryException;
 import szymanski.jakub.backend.email.services.EmailService;
 import szymanski.jakub.backend.role.entities.RoleEntity;
 import szymanski.jakub.backend.role.exceptions.RoleNotFoundException;
@@ -74,10 +74,10 @@ class AuthenticationServiceTest {
     private UserMapperImpl userMapper;
 
     @Nested
-    public class TheRegisterMethod {
+    class TheRegisterMethod {
 
         @Test
-        public void RegistersUser_WhenRequestCorrect() throws Exception {
+        void registersUserWhenRequestCorrect() throws Exception {
             RegistrationRequest registrationRequest = new RegistrationRequest(
                     "test_user",
                     "test@mail.com",
@@ -118,7 +118,7 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        public void ThrowsRoleNotFoundException_WhenRoleNotFound() {
+        void throwsRoleNotFoundExceptionWhenRoleNotFound() {
             RegistrationRequest registrationRequest = new RegistrationRequest(
                     "test_user",
                     "test@mail.com",
@@ -131,7 +131,7 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        public void ThrowsMessagingException_WhenMailingError() throws Exception {
+        void throwsEmailDeliveryExceptionWhenMailingError() {
             RegistrationRequest registrationRequest = new RegistrationRequest(
                     "test_user",
                     "test@mail.com",
@@ -144,17 +144,18 @@ class AuthenticationServiceTest {
                     Optional.of(userRole)
             );
 
-            doThrow(new MessagingException()).when(emailService).sendEmail(any(), any(), any(), any(),any(), any());
+            doThrow(new EmailDeliveryException(new RuntimeException("SMTP unavailable")))
+                    .when(emailService).sendEmail(any(), any(), any(), any(), any(), any());
 
-            assertThrows(MessagingException.class, () -> authenticationService.register(registrationRequest));
+            assertThrows(EmailDeliveryException.class, () -> authenticationService.register(registrationRequest));
         }
     }
 
     @Nested
-    public class TheGenerateActivationCodeMethod {
+    class TheGenerateActivationCodeMethod {
 
         @Test
-        public void ReturnsTokenOfSpecifiedLength() {
+        void returnsTokenOfSpecifiedLength() {
 
             String result = authenticationService.generateActivationCode(6);
 
@@ -166,10 +167,10 @@ class AuthenticationServiceTest {
     }
 
     @Nested
-    public class TheGenerateAndSaveActivationTokenMethod {
+    class TheGenerateAndSaveActivationTokenMethod {
 
         @Test
-        void ReturnsTokenAndSavesTokenEntityWithValidFields_WhenUserPassed() {
+        void returnsTokenAndSavesTokenEntityWithValidFieldsWhenUserPassed() {
             ArgumentCaptor<TokenEntity> captor = ArgumentCaptor.forClass(TokenEntity.class);
             String encodedPassword = "encoded-password";
             AuthenticationRequest authenticationRequest = new AuthenticationRequest(
@@ -207,7 +208,7 @@ class AuthenticationServiceTest {
     class TheSendValidationEmailMethod {
 
         @Test
-        void SendsActivationEmailWithSavedToken_WhenUserIsPassed() throws Exception {
+        void sendsActivationEmailWithSavedTokenWhenUserIsPassed() throws Exception {
             String activationUrl = "https://example.test/activate";
             ReflectionTestUtils.setField(authenticationService, "activationUrl", activationUrl);
             UserEntity user = UserEntity.builder()
@@ -233,16 +234,16 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        void PropagatesMessagingException_WhenEmailCannotBeSent() throws Exception {
+        void propagatesEmailDeliveryExceptionWhenEmailCannotBeSent() {
             ReflectionTestUtils.setField(authenticationService, "activationUrl", "https://example.test/activate");
             UserEntity user = UserEntity.builder()
                     .username("test_user")
                     .email("test@mail.com")
                     .build();
-            doThrow(new MessagingException("Email delivery failed"))
+            doThrow(new EmailDeliveryException(new RuntimeException("SMTP unavailable")))
                     .when(emailService).sendEmail(any(), any(), any(), any(), any(), any());
 
-            assertThrows(MessagingException.class, () -> authenticationService.sendValidationEmail(user));
+            assertThrows(EmailDeliveryException.class, () -> authenticationService.sendValidationEmail(user));
 
             verify(tokenRepository).save(any(TokenEntity.class));
         }
@@ -252,7 +253,7 @@ class AuthenticationServiceTest {
     class TheAuthenticateMethod {
 
         @Test
-        void ReturnsAuthenticationToken_WhenCredentialsAreValid() {
+        void returnsAuthenticationTokenWhenCredentialsAreValid() {
             AuthenticationRequest request = new AuthenticationRequest("test_user", "testPassword");
             UserEntity user = UserEntity.builder()
                     .username(request.username())
@@ -286,7 +287,7 @@ class AuthenticationServiceTest {
     class TheActivateAccountMethod {
 
         @Test
-        void EnablesUserAndValidatesToken_WhenTokenIsValid() throws Exception {
+        void enablesUserAndValidatesTokenWhenTokenIsValid() throws Exception {
             UserEntity user = UserEntity.builder()
                     .id(1L)
                     .username("test_user")
@@ -309,7 +310,7 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        void ThrowsTokenNotFoundException_WhenTokenDoesNotExist() {
+        void throwsTokenNotFoundExceptionWhenTokenDoesNotExist() {
             when(tokenRepository.findByToken("missing-token")).thenReturn(Optional.empty());
 
             assertThrows(TokenNotFoundException.class,
@@ -320,7 +321,7 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        void SendsNewActivationEmailAndThrows_WhenTokenHasExpired() throws Exception {
+        void sendsNewActivationEmailAndThrowsWhenTokenHasExpired() throws Exception {
             ReflectionTestUtils.setField(authenticationService, "activationUrl", "https://example.test/activate");
             UserEntity user = UserEntity.builder()
                     .username("test_user")
@@ -350,7 +351,7 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        void ThrowsUserNotFoundException_WhenTokenUserDoesNotExist() {
+        void throwsUserNotFoundExceptionWhenTokenUserDoesNotExist() {
             UserEntity user = UserEntity.builder().id(1L).enabled(false).build();
             TokenEntity token = TokenEntity.builder()
                     .token("valid-token")
@@ -369,7 +370,7 @@ class AuthenticationServiceTest {
         }
 
         @Test
-        void PropagatesMessagingException_WhenResendingExpiredTokenEmailFails() throws Exception {
+        void propagatesEmailDeliveryExceptionWhenResendingExpiredTokenEmailFails() {
             UserEntity user = UserEntity.builder()
                     .username("test_user")
                     .email("test@mail.com")
@@ -380,10 +381,10 @@ class AuthenticationServiceTest {
                     .user(user)
                     .build();
             when(tokenRepository.findByToken("expired-token")).thenReturn(Optional.of(token));
-            doThrow(new MessagingException("Email delivery failed"))
+            doThrow(new EmailDeliveryException(new RuntimeException("SMTP unavailable")))
                     .when(emailService).sendEmail(any(), any(), any(), any(), any(), any());
 
-            assertThrows(MessagingException.class,
+            assertThrows(EmailDeliveryException.class,
                     () -> authenticationService.activateAccount("expired-token"));
 
             verifyNoInteractions(userRepository);

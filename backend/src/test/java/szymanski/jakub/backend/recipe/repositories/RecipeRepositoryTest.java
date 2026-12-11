@@ -31,10 +31,10 @@ class RecipeRepositoryTest {
     private TestEntityManager entityManager;
 
     @Nested
-    public class TheFindAllByUserEntityMethod {
+    class TheFindAllByUserEntityMethod {
 
         @Test
-        public void ReturnsPageContainingAllRecipesAssociatedWithGivenUser_WhenThereAreRecipesAssociatedWithGivenUserEntity() {
+        void returnsPageContainingAllRecipesAssociatedWithGivenUserWhenThereAreRecipesAssociatedWithGivenUserEntity() {
             UserEntity user = TestDataUtil.createTestUserEntity(
                     null,
                     "Test user",
@@ -90,7 +90,7 @@ class RecipeRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyPage_WhenThereAreNoRecipesAssociatedWithGivenUserAndThereAreRecipesInDb() {
+        void returnsEmptyPageWhenThereAreNoRecipesAssociatedWithGivenUserAndThereAreRecipesInDb() {
             UserEntity user1 = TestDataUtil.createTestUserEntity(
                     null,
                     "Test user 1",
@@ -158,7 +158,7 @@ class RecipeRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyPage_WhenThereAreNoRecipesAssociatedWithGivenUserAndThereAreNoRecipesInDb() {
+        void returnsEmptyPageWhenThereAreNoRecipesAssociatedWithGivenUserAndThereAreNoRecipesInDb() {
             UserEntity user = TestDataUtil.createTestUserEntity(
                     null,
                     "Test user 1",
@@ -187,7 +187,7 @@ class RecipeRepositoryTest {
         }
 
         @Test
-        public void ReturnsEmptyPage_WhenNullPassedAsUserEntity() {
+        void returnsEmptyPageWhenNullPassedAsUserEntity() {
             Page<RecipeEntity> returnedRecipes = recipeRepository.findAllByUserEntity(
                     PageRequest.of(0, 10),
                     null

@@ -22,10 +22,10 @@ class RecipeIngredientMapperImplTest {
     private RecipeIngredientMapperImpl recipeIngredientMapper;
 
     @Nested
-    public class TheMapToMethod {
+    class TheMapToMethod {
 
         @Test
-        public void ReturnsRecipeIngredientDto_WhenValidRecipeIngredientEntityPassed() {
+        void returnsRecipeIngredientDtoWhenValidRecipeIngredientEntityPassed() {
             String testRecipeTitle = "Test title";
             String testRecipeDescription = "Test description";
             String testRecipeImage = "Test image";
@@ -72,16 +72,16 @@ class RecipeIngredientMapperImplTest {
         }
 
         @Test
-        public void ReturnsIllegalArgumentException_WhenNullPassed() {
+        void throwsIllegalArgumentExceptionWhenNullPassed() {
             assertThrows(IllegalArgumentException.class, () -> recipeIngredientMapper.mapTo(null));
         }
     }
 
     @Nested
-    public class TheMapFromMethod {
+    class TheMapFromMethod {
 
         @Test
-        public void ReturnsRecipeIngredientEntity_WhenValidRecipeIngredientDtoPassed() {
+        void returnsRecipeIngredientEntityWhenValidRecipeIngredientDtoPassed() {
             String testRecipeTitle = "Test title";
             String testRecipeDescription = "Test description";
             String testRecipeImage = "Test image";
@@ -130,7 +130,7 @@ class RecipeIngredientMapperImplTest {
         }
 
         @Test
-        public void ReturnsIllegalArgumentException_WhenNullPassed() {
+        void throwsIllegalArgumentExceptionWhenNullPassed() {
             assertThrows(IllegalArgumentException.class, () -> recipeIngredientMapper.mapFrom(null));
         }
     }
